@@ -68,14 +68,29 @@ window.SITE = {
   // shows `status` instead. Create a public repo with that name and the card goes live.
   projects: [
     {
-      name: 'Personal website', repo: 'JebadiahParillo/JebadiahParillo.github.io', status: 'Idea',
+      name: 'Personal website', repo: 'JebadiahParillo/JebadiahParillo.github.io', status: 'Live',
       tags: ['HTML', 'Tailwind', 'GitHub Pages'],
       blurb: 'This site. Plain HTML and vanilla JS, with project statuses pulled live from GitHub.',
     },
     {
-      name: 'Bluetooth foot pedal', repo: 'JebadiahParillo/ble-foot-pedal', status: 'In development',
+      name: 'AI coding workflow', repo: 'JebadiahParillo/ai-workflow', status: 'Active',
+      tags: ['Claude Code', 'Agent skills', 'Shape Up'],
+      blurb: 'My evolving workflow for building software with Claude Code: reusable skills for planning, test-first builds and reviews, with work sized in scopes and checked against usage limits.',
+    },
+    {
+      name: 'OpenPedal', repo: 'JebadiahParillo/OpenPedal', status: 'In development',
       tags: ['nRF', 'BLE HID', 'Windows'],
-      blurb: 'Wireless foot pedal on a Nordic nRF board that pairs with Windows, with a desktop app to remap each button. Documented for others to build.',
+      blurb: 'DIY wireless foot pedal on a Nordic nRF board that pairs with Windows as a Bluetooth keyboard, with a Configurator app to remap each button. Working on the bench; the v1.0.0 release is being prepared, with build docs for others.',
+    },
+    {
+      name: 'Encoder readout', repo: 'JebadiahParillo/EncoderReadout', status: 'In design',
+      tags: ['ESP32', 'Ethernet', 'Siemens S7'],
+      blurb: 'A small ESP32 box that sits on a hoist PLC\'s network and shows the live encoder count and target on a 16x2 LCD, so the operator can see both at a glance.',
+    },
+    {
+      name: 'Wedding planner', repo: 'JebadiahParillo/Wedding-planner', status: 'In development',
+      tags: ['Web app', 'Offline-first', 'Mobile'],
+      blurb: 'A free seating and guest-list planner that runs on your phone with no account: paste your guests, add tables, drag to seat, and share the plan as a file. Early version live on GitHub Pages.',
     },
     {
       name: 'Multi-numpad mapper', repo: 'JebadiahParillo/multi-numpad-mapper', status: 'In development',
@@ -93,9 +108,9 @@ window.SITE = {
       blurb: 'Camera-based object detection for theatrical hoists. Combines vision with encoder data to send a stop signal before a load hits a set piece or a person.',
     },
     {
-      name: 'Universal PLC HMI', repo: 'JebadiahParillo/universal-plc-hmi', status: 'Idea',
-      tags: ['HMI', 'Modbus', 'EtherNet/IP', 'S7'],
-      blurb: 'An HMI that runs on any monitor and talks to PLCs over the common industrial protocols, with no vendor-locked panel hardware.',
+      name: 'OpenHMI', repo: 'JebadiahParillo/OpenHMI', status: 'In development',
+      tags: ['Qt 6 / QML', 'HMI', 'Modbus TCP'],
+      blurb: 'An open-source (MIT) HMI designer that builds native operator apps for any OS and talks to any PLC, with no vendor-locked panel hardware. The MVP, Modbus TCP first, is in design.',
     },
     {
       name: 'Wiring schematic CAD', repo: 'JebadiahParillo/wiring-schematic-cad', status: 'Idea',
@@ -103,9 +118,9 @@ window.SITE = {
       blurb: 'Software in the spirit of AutoCAD Electrical, designed from the ground up for wiring schematics.',
     },
     {
-      name: 'Home automation planner', repo: 'JebadiahParillo/home-automation-planner', status: 'Idea',
-      tags: ['Smart home', 'Planning', 'Purchasing'],
-      blurb: 'Plan each room, and it works out what to buy, compares the products available, and offers temporary (renter-friendly) and permanent options.',
+      name: 'Smart Home Planner', repo: 'JebadiahParillo/SmartHomePlanner', status: 'In development',
+      tags: ['TypeScript', 'React', 'Smart home'],
+      blurb: 'Plan each room in a guided wizard and it works out a compatible parts list, compares products, and offers renter-friendly and permanent options. Working prototype; the MVP is in progress.',
     },
     {
       name: 'CarPlay customizer', repo: 'JebadiahParillo/carplay-customizer', status: 'Idea',
@@ -113,7 +128,7 @@ window.SITE = {
       blurb: 'An iOS app for customizing your CarPlay setup.',
     },
     {
-      name: 'PC power remote', repo: 'JebadiahParillo/pc-power-remote', status: 'Idea',
+      name: 'PC power remote', repo: 'JebadiahParillo/PC-Remote', status: 'Idea',
       tags: ['Mobile', 'Wake-on-LAN', 'Networking'],
       blurb: 'A phone app to turn a PC on and off over the network.',
     },
