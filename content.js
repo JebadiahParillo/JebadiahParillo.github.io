@@ -83,6 +83,16 @@ window.SITE = {
       blurb: 'DIY wireless foot pedal on a Nordic nRF board that pairs with Windows as a Bluetooth keyboard, with a Configurator app to remap each button. Working on the bench; the v1.0.0 release is being prepared, with build docs for others.',
     },
     {
+      name: 'Encoder readout', repo: 'JebadiahParillo/EncoderReadout', status: 'In design',
+      tags: ['ESP32', 'Ethernet', 'Siemens S7'],
+      blurb: 'A small ESP32 box that sits on a hoist PLC\'s network and shows the live encoder count and target on a 16x2 LCD, so the operator can see both at a glance.',
+    },
+    {
+      name: 'Wedding planner', repo: 'JebadiahParillo/Wedding-planner', status: 'In development',
+      tags: ['Web app', 'Offline-first', 'Mobile'],
+      blurb: 'A free seating and guest-list planner that runs on your phone with no account: paste your guests, add tables, drag to seat, and share the plan as a file. Early version live on GitHub Pages.',
+    },
+    {
       name: 'Multi-numpad mapper', repo: 'JebadiahParillo/multi-numpad-mapper', status: 'In development',
       tags: ['USB HID', 'Raw Input', 'Windows'],
       blurb: 'Turns several USB numpads into independent macro pads, each with its own key mappings.',
