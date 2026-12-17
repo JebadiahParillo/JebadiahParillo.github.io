@@ -85,12 +85,12 @@ window.SITE = {
     {
       name: 'Encoder readout', repo: 'JebadiahParillo/EncoderReadout', status: 'In design',
       tags: ['ESP32', 'Ethernet', 'Siemens S7'],
-      blurb: 'A small ESP32 box that sits on a hoist PLC\'s network and shows the live encoder count and target on a 16x2 LCD, so the operator can see both at a glance.',
+      blurb: 'A small ESP32 box that sits on a hoist PLC\'s network and shows the live encoder count and target on a 16x2 LCD, so the operator can see both at a glance. Spec and parts list are done; the build is next.',
     },
     {
       name: 'Wedding planner', repo: 'JebadiahParillo/Wedding-planner', status: 'In development',
       tags: ['Web app', 'Offline-first', 'Mobile'],
-      blurb: 'A free seating and guest-list planner that runs on your phone with no account: paste your guests, add tables, drag to seat, and share the plan as a file. Early version live on GitHub Pages.',
+      blurb: 'A free seating and guest-list planner that runs on your phone with no account: paste your guests, add tables of any shape, drag to seat, and share the plan as a file or keep two phones in sync, encrypted end to end. The MVP is built and being tested on iPhone.',
     },
     {
       name: 'Multi-numpad mapper', repo: 'JebadiahParillo/multi-numpad-mapper', status: 'In development',
@@ -110,7 +110,7 @@ window.SITE = {
     {
       name: 'OpenHMI', repo: 'JebadiahParillo/OpenHMI', status: 'In development',
       tags: ['Qt 6 / QML', 'HMI', 'Modbus TCP'],
-      blurb: 'An open-source (MIT) HMI designer that builds native operator apps for any OS and talks to any PLC, with no vendor-locked panel hardware. The MVP, Modbus TCP first, is in design.',
+      blurb: 'An open-source (MIT) HMI designer that builds native operator apps for any OS and talks to any PLC, with no vendor-locked panel hardware. The MVP, Modbus TCP first, is planned and waiting for its build cycle.',
     },
     {
       name: 'Wiring schematic CAD', repo: 'JebadiahParillo/wiring-schematic-cad', status: 'Idea',
@@ -128,9 +128,9 @@ window.SITE = {
       blurb: 'An iOS app for customizing your CarPlay setup.',
     },
     {
-      name: 'PC power remote', repo: 'JebadiahParillo/PC-Remote', status: 'Idea',
+      name: 'PC power remote', repo: 'JebadiahParillo/PC-Remote', status: 'Working',
       tags: ['Mobile', 'Wake-on-LAN', 'Networking'],
-      blurb: 'A phone app to turn a PC on and off over the network.',
+      blurb: 'Wake, sleep, restart or shut down a home PC from a phone, and move files to it, through a small relay on a home server over a private VPN. Version 1 is installed and in daily testing.',
     },
   ],
 };
