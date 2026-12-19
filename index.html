@@ -47,6 +47,7 @@
     <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between font-mono text-xs">
       <a href="#top" class="flex items-center gap-2"><span class="led led-on"></span><span>JP<span class="text-ink-500">://</span>controls</span></a>
       <nav class="hidden md:flex items-center gap-6">
+        <a href="#featured" class="nav-link text-ink-300 hover:text-petrol">featured</a>
         <a href="#about" class="nav-link text-ink-300 hover:text-petrol">about</a>
         <a href="#skills" class="nav-link text-ink-300 hover:text-petrol">skills</a>
         <a href="#experience" class="nav-link text-ink-300 hover:text-petrol">experience</a>
@@ -57,6 +58,7 @@
       <button id="menuBtn" class="md:hidden border border-panel-500 rounded px-3 py-1.5 text-ink-300" aria-expanded="false" aria-controls="mobileNav">menu</button>
     </div>
     <nav id="mobileNav" class="md:hidden hidden border-t border-panel-600 font-mono text-sm">
+      <a href="#featured" class="block px-4 py-3 text-ink-300 border-b border-panel-700">featured</a>
       <a href="#about" class="block px-4 py-3 text-ink-300 border-b border-panel-700">about</a>
       <a href="#skills" class="block px-4 py-3 text-ink-300 border-b border-panel-700">skills</a>
       <a href="#experience" class="block px-4 py-3 text-ink-300 border-b border-panel-700">experience</a>
@@ -77,6 +79,7 @@
       <p class="mt-6 max-w-2xl text-ink-300 leading-relaxed" data-f="summary"></p>
       <div class="mt-8 flex flex-wrap gap-3 font-mono text-sm">
         <a id="resume" class="px-5 py-2.5 rounded bg-petrol text-panel-900 font-semibold hover:bg-petrol-soft">download résumé ↓</a>
+        <a href="#featured" class="px-5 py-2.5 rounded border border-panel-500 hover:border-petrol hover:text-petrol">see what I'm building</a>
         <a href="#experience" class="px-5 py-2.5 rounded border border-panel-500 hover:border-petrol hover:text-petrol">view experience</a>
         <a href="#contact" class="px-5 py-2.5 rounded border border-panel-500 hover:border-petrol hover:text-petrol">get in touch</a>
       </div>
@@ -86,6 +89,33 @@
         <div class="rounded-lg border border-panel-600 bg-panel-800 p-4"><div class="text-[11px] text-ink-500 uppercase tracking-wider">plc platforms</div><div class="text-xl mt-1">Siemens · CLICK</div></div>
         <div class="rounded-lg border border-panel-600 bg-panel-800 p-4"><div class="text-[11px] text-ink-500 uppercase tracking-wider">standards</div><div class="text-xl mt-1">UL 508A</div></div>
       </div>
+    </section>
+
+    <section id="featured" class="py-16 border-t border-panel-600 reveal">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <h2 class="font-mono text-xs text-petrol uppercase tracking-widest">featured project</h2>
+        <a id="featStatus" class="font-mono text-[11px] uppercase tracking-wider flex items-center gap-2 text-ink-500 hover:underline" target="_blank" rel="noopener" title="Status from GitHub"><span class="led border border-ink-500"></span>checking…</a>
+      </div>
+      <div class="grid lg:grid-cols-5 gap-8 items-start">
+        <div class="lg:col-span-2">
+          <div class="font-mono text-[11px] text-ink-500 uppercase tracking-wider" id="featTags"></div>
+          <h3 class="text-3xl md:text-4xl font-semibold tracking-tight mt-2" id="featName"></h3>
+          <p class="text-lg text-ink-100 mt-3 leading-snug" id="featHeadline"></p>
+          <p class="text-ink-300 mt-4 leading-relaxed text-sm" id="featPitch"></p>
+          <div class="mt-6 flex flex-wrap gap-3 font-mono text-sm">
+            <a id="featDemo" target="_blank" rel="noopener" class="px-5 py-2.5 rounded bg-petrol text-panel-900 font-semibold hover:bg-petrol-soft">try it live ↗</a>
+            <a id="featRepo" target="_blank" rel="noopener" class="px-5 py-2.5 rounded border border-panel-500 hover:border-petrol hover:text-petrol">source on github ↗</a>
+          </div>
+        </div>
+        <div class="lg:col-span-3">
+          <a id="featShotLink" target="_blank" rel="noopener" class="block rounded-lg border border-panel-600 bg-panel-800 overflow-hidden hover:border-petrol/60 transition">
+            <div class="flex items-center gap-1.5 px-3 py-2 border-b border-panel-600" aria-hidden="true"><span class="led bg-panel-500"></span><span class="led bg-panel-500"></span><span class="led bg-panel-500"></span><span class="ml-3 font-mono text-[11px] text-ink-500 truncate" id="featUrl"></span></div>
+            <img id="featShot" class="w-full aspect-[16/10] object-cover object-top" width="1280" height="800" />
+          </a>
+          <div id="featThumbs" class="mt-3 flex gap-3"></div>
+        </div>
+      </div>
+      <ul id="featPoints" class="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm"></ul>
     </section>
 
     <section id="about" class="py-16 border-t border-panel-600 reveal">
@@ -214,7 +244,7 @@
         <h3 class="text-lg font-medium mt-3">${p.name}</h3>
         <p class="text-ink-300 text-sm mt-2 leading-relaxed flex-1">${p.blurb}</p>
         <div class="mt-4 pt-3 border-t border-panel-600 flex items-center justify-between gap-3 font-mono text-[11px] text-ink-500">
-          <span class="repo truncate">${p.repo}</span><span class="note shrink-0"></span>
+          <span class="repo truncate">${p.repo}</span><span class="shrink-0 flex items-center gap-3">${p.demo ? `<a class="text-petrol hover:underline" href="${p.demo}" target="_blank" rel="noopener">try it ↗</a>` : ''}<span class="note"></span></span>
         </div>
       </article>`).join('');
     S.projects.forEach((p, i) => {
@@ -228,6 +258,27 @@
           if (gh.issues) note.textContent += ` · ${gh.issues} open`; }
       }).catch(() => paint({ ...statusOf(p, false), note: 'github status unavailable' }));
     });
+
+    // Featured project: text from S.featured; links, tags and live status from the matching project.
+    (() => {
+      const F = S.featured, p = F && S.projects.find(x => x.name === F.project);
+      if (!p) { $('#featured').hidden = true; $$('a[href="#featured"]').forEach(a => a.hidden = true); return; }
+      $('#featName').textContent = p.name; $('#featHeadline').textContent = F.headline; $('#featPitch').textContent = F.pitch;
+      $('#featTags').textContent = p.tags.join(' · ');
+      const link = p.demo || repoUrl(p);
+      $('#featDemo').href = link; $('#featDemo').hidden = !p.demo;
+      $('#featRepo').href = repoUrl(p); $('#featShotLink').href = link; $('#featUrl').textContent = link.replace(/^https?:\/\//, '');
+      const show = i => { $('#featShot').src = F.images[i].src; $('#featShot').alt = F.images[i].alt;
+        $$('#featThumbs button').forEach((b, j) => b.setAttribute('aria-pressed', i === j)); };
+      $('#featThumbs').innerHTML = F.images.length < 2 ? '' : F.images.map((im, i) =>
+        `<button class="chip w-28 rounded border border-panel-500 overflow-hidden" aria-label="Show screenshot ${i + 1}" aria-pressed="false"><img src="${im.src}" alt="" class="w-full aspect-[16/10] object-cover object-top" loading="lazy" /></button>`).join('');
+      $('#featThumbs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show([...b.parentNode.children].indexOf(b)); });
+      show(0);
+      $('#featPoints').innerHTML = F.points.map(([t, d]) => `<li class="rounded-lg border border-panel-600 bg-panel-800 p-4"><div class="font-mono text-xs text-petrol uppercase tracking-wider">${t}</div><div class="text-ink-300 mt-2 leading-relaxed">${d}</div></li>`).join('');
+      const el = $('#featStatus'), paint = st => { el.className = `font-mono text-[11px] uppercase tracking-wider flex items-center gap-2 hover:underline ${st.cls}`; el.innerHTML = `<span class="${st.led}"></span>${st.label} · ${st.note}`; };
+      el.href = repoUrl(p);
+      repoStatus(p.repo).then(gh => paint(statusOf(p, gh))).catch(() => paint({ ...statusOf(p, false), note: 'github status unavailable' }));
+    })();
 
     $('#resume').href = S.resumeUrl; $('#resume').setAttribute('download', '');
     $('#focusLine').textContent = S.focus.join('  ·  ');

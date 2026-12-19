@@ -63,10 +63,35 @@ window.SITE = {
     degree: 'B.S. Electrical & Computer Engineering',
     detail: 'Concentration in Electronics · Minor in Mathematics',
   },
+  // The featured project shown right under the intro. `project` must match a
+  // project's `name` below; its repo, demo link and tags come from there.
+  featured: {
+    project: 'Smart Home Planner',
+    headline: 'Plan a smart home room by room, and get a parts list that works together.',
+    pitch:
+      'Pick your phone ecosystem, choose rooms and what you want each one to do, and the planner works out a compatible shopping list: hubs, lights, plugs, sensors, locks and cameras. It flags anything that needs wiring or a licensed electrician, offers renter-friendly swaps, and shows every device on a floor plan of your home.',
+    points: [
+      ['Guided wizard', 'Four steps or a one-click starter kit. No account, no email, and your plan saves on your device.'],
+      ['Compatibility engine', 'A tested TypeScript engine checks every device against the hub and ecosystem you chose.'],
+      ['Floor plan view', 'Drag devices around your rooms and see camera views and hub links at a glance.'],
+      ['Setup guide', 'Hub steps, device steps and a checklist for each room, ready to copy or print.'],
+    ],
+    images: [
+      { src: 'img/smart-home-planner-floorplan.jpg', alt: 'Smart Home Planner floor plan view with lights, plugs, sensors and cameras placed in each room' },
+      { src: 'img/smart-home-planner-plan.jpg', alt: 'Smart Home Planner plan page with a one-time cost and warnings for devices that need wiring' },
+    ],
+  },
   // Each project's status comes live from its GitHub repo (see index.html).
   // `repo` is owner/name. Until that repo exists (or while it's private), the card
   // shows `status` instead. Create a public repo with that name and the card goes live.
+  // `demo` (optional) is a link to try the project; the card shows a "try it" link.
   projects: [
+    {
+      name: 'Smart Home Planner', repo: 'JebadiahParillo/SmartHomePlanner', status: 'In development',
+      demo: 'https://jebadiahparillo.github.io/SmartHomePlanner/',
+      tags: ['TypeScript', 'React', 'Smart home'],
+      blurb: 'Plan each room in a guided wizard and it works out a compatible parts list, flags anything that needs an electrician, and shows every device on a floor plan. Try it in your browser with example prices; the MVP (verified catalog and real prices) is in progress.',
+    },
     {
       name: 'Personal website', repo: 'JebadiahParillo/JebadiahParillo.github.io', status: 'Live',
       tags: ['HTML', 'Tailwind', 'GitHub Pages'],
@@ -75,22 +100,22 @@ window.SITE = {
     {
       name: 'AI coding workflow', repo: 'JebadiahParillo/ai-workflow', status: 'Active',
       tags: ['Claude Code', 'Agent skills', 'Shape Up'],
-      blurb: 'My evolving workflow for building software with Claude Code: reusable skills for planning, test-first builds and reviews, with work sized in scopes and checked against usage limits.',
+      blurb: 'My evolving workflow for building software with Claude Code: reusable skills for planning, test-first builds and reviews, with work sized in scopes, planned by priority and usage, and some scopes built by a local model.',
     },
     {
       name: 'OpenPedal', repo: 'JebadiahParillo/OpenPedal', status: 'In development',
       tags: ['nRF', 'BLE HID', 'Windows'],
-      blurb: 'DIY wireless foot pedal on a Nordic nRF board that pairs with Windows as a Bluetooth keyboard, with a Configurator app to remap each button. Working on the bench; the v1.0.0 release is being prepared, with build docs for others.',
+      blurb: 'DIY wireless foot pedal on a Nordic nRF board that pairs with Windows as a Bluetooth keyboard, with a Configurator app to remap each button. Working on the bench; the v1.0.0 release is drafted, with build docs for others.',
     },
     {
       name: 'Encoder readout', repo: 'JebadiahParillo/EncoderReadout', status: 'In design',
       tags: ['ESP32', 'Ethernet', 'Siemens S7'],
-      blurb: 'A small ESP32 box that sits on a hoist PLC\'s network and shows the live encoder count and target on a 16x2 LCD, so the operator can see both at a glance. Spec and parts list are done; the build is next.',
+      blurb: 'A small ESP32 box that sits on a hoist PLC\'s network and shows the live encoder count and target on a 16x2 LCD, so the operator can see both at a glance. Spec and parts list are done; ordering parts for the first build is next.',
     },
     {
       name: 'Wedding planner', repo: 'JebadiahParillo/Wedding-planner', status: 'In development',
       tags: ['Web app', 'Offline-first', 'Mobile'],
-      blurb: 'A free seating and guest-list planner that runs on your phone with no account: paste your guests, add tables of any shape, drag to seat, and share the plan as a file or keep two phones in sync, encrypted end to end. The MVP is built and being tested on iPhone.',
+      blurb: 'A free seating and guest-list planner that runs on your phone with no account: paste your guests, add tables of any shape, drag to seat, and share the plan as a file or keep two phones in sync, encrypted end to end. The MVP and live sync are built; it\'s being tested on iPhone.',
     },
     {
       name: 'Multi-numpad mapper', repo: 'JebadiahParillo/multi-numpad-mapper', status: 'In development',
@@ -108,19 +133,19 @@ window.SITE = {
       blurb: 'Camera-based object detection for theatrical hoists. Combines vision with encoder data to send a stop signal before a load hits a set piece or a person.',
     },
     {
-      name: 'OpenHMI', repo: 'JebadiahParillo/OpenHMI', status: 'In development',
+      name: 'OpenHMI', repo: 'JebadiahParillo/OpenHMI', status: 'Planned',
       tags: ['Qt 6 / QML', 'HMI', 'Modbus TCP'],
-      blurb: 'An open-source (MIT) HMI designer that builds native operator apps for any OS and talks to any PLC, with no vendor-locked panel hardware. The MVP, Modbus TCP first, is planned and waiting for its build cycle.',
+      blurb: 'An open-source (MIT) HMI designer that builds native operator apps for any OS and talks to any PLC, with no vendor-locked panel hardware. The MVP pitch, Modbus TCP first, has been rebuilt as \'the HMI a tech can own\' and is waiting for its build cycle.',
+    },
+    {
+      name: 'PLC diff', repo: 'JebadiahParillo/plc-diff', status: 'Planning',
+      tags: ['PLC', 'Git', 'Code review'],
+      blurb: 'Readable diffs and pull-request review for PLC programs, in the Git host a team already uses, plus recovery of lost projects into Git. It came out of my research into what controls engineers keep asking for; the brief is written and architecture is next.',
     },
     {
       name: 'Wiring schematic CAD', repo: 'JebadiahParillo/wiring-schematic-cad', status: 'Idea',
       tags: ['CAD', 'Electrical design', 'UL 508A'],
       blurb: 'Software in the spirit of AutoCAD Electrical, designed from the ground up for wiring schematics.',
-    },
-    {
-      name: 'Smart Home Planner', repo: 'JebadiahParillo/SmartHomePlanner', status: 'In development',
-      tags: ['TypeScript', 'React', 'Smart home'],
-      blurb: 'Plan each room in a guided wizard and it works out a compatible parts list, compares products, and offers renter-friendly and permanent options. Working prototype; the MVP is in progress.',
     },
     {
       name: 'CarPlay customizer', repo: 'JebadiahParillo/carplay-customizer', status: 'Idea',
@@ -130,7 +155,7 @@ window.SITE = {
     {
       name: 'PC power remote', repo: 'JebadiahParillo/PC-Remote', status: 'Working',
       tags: ['Mobile', 'Wake-on-LAN', 'Networking'],
-      blurb: 'Wake, sleep, restart or shut down a home PC from a phone, and move files to it, through a small relay on a home server over a private VPN. Version 1 is installed and in daily testing.',
+      blurb: 'Wake, sleep, restart or shut down a home PC from a phone, and move files to it, through a small relay on a home server over a private VPN. Version 1 is installed and in daily use.',
     },
   ],
 };
