@@ -153,6 +153,11 @@ window.SITE = {
       blurb: 'An iOS app for customizing your CarPlay setup.',
     },
     {
+      name: 'Home server', repo: 'JebadiahParillo/home-server', status: 'Running',
+      tags: ['Linux', 'Self-hosted', 'Home Assistant'],
+      blurb: 'An old laptop turned into a self-hosted home server: private photo backup that replaces cloud storage, media streaming, a password manager, and a Home Assistant system built from spare devices, all reached remotely over a private VPN. Running day to day; I\'m adding services as I go.',
+    },
+    {
       name: 'PC power remote', repo: 'JebadiahParillo/PC-Remote', status: 'Working',
       tags: ['Mobile', 'Wake-on-LAN', 'Networking'],
       blurb: 'Wake, sleep, restart or shut down a home PC from a phone, and move files to it, through a small relay on a home server over a private VPN. Version 1 is installed and in daily use.',
