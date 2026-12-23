@@ -114,6 +114,7 @@ window.SITE = {
     },
     {
       name: 'Wedding planner', repo: 'JebadiahParillo/Wedding-planner', status: 'In development',
+      demo: 'https://jebadiahparillo.github.io/Wedding-planner/',
       tags: ['Web app', 'Offline-first', 'Mobile'],
       blurb: 'A free seating and guest-list planner that runs on your phone with no account: paste your guests, add tables of any shape, drag to seat, and share the plan as a file or keep two phones in sync, encrypted end to end. The MVP and live sync are built; it\'s being tested on iPhone.',
     },
@@ -140,7 +141,7 @@ window.SITE = {
     {
       name: 'PLC diff', repo: 'JebadiahParillo/plc-diff', status: 'Planning',
       tags: ['PLC', 'Git', 'Code review'],
-      blurb: 'Readable diffs and pull-request review for PLC programs, in the Git host a team already uses, plus recovery of lost projects into Git. It came out of my research into what controls engineers keep asking for; the brief is written and architecture is next.',
+      blurb: 'Readable diffs and pull-request review for PLC programs, in the Git host a team already uses, plus recovery of lost projects into Git. It came out of my research into what controls engineers keep asking for; the brief and architecture are done, and setting up the repo for the first build is next.',
     },
     {
       name: 'Wiring schematic CAD', repo: 'JebadiahParillo/wiring-schematic-cad', status: 'Idea',
