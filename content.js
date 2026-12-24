@@ -63,9 +63,9 @@ window.SITE = {
     degree: 'B.S. Electrical & Computer Engineering',
     detail: 'Concentration in Electronics · Minor in Mathematics',
   },
-  // The featured project shown right under the intro. `project` must match a
-  // project's `name` below; its repo, demo link and tags come from there.
-  featured: {
+  // The featured projects shown right under the intro, in this order. `project`
+  // must match a project's `name` below; its repo, demo link and tags come from there.
+  featured: [{
     project: 'Smart Home Planner',
     headline: 'Plan a smart home room by room, and get a parts list that works together.',
     pitch:
@@ -80,7 +80,22 @@ window.SITE = {
       { src: 'img/smart-home-planner-floorplan.jpg', alt: 'Smart Home Planner floor plan view with lights, plugs, sensors and cameras placed in each room' },
       { src: 'img/smart-home-planner-plan.jpg', alt: 'Smart Home Planner plan page with a one-time cost and warnings for devices that need wiring' },
     ],
-  },
+  }, {
+    project: 'OpenPedal',
+    headline: 'A wireless foot pedal you build yourself, for push-to-talk, shortcuts and media keys.',
+    pitch:
+      'A metal footswitch, a small Nordic nRF52840 board and a 3D-printed holder become a Bluetooth keyboard for your foot. The pedal does its own typing, so your bindings live on the pedal, and a Windows tray app sets it up and switches profiles to match the program in front. The firmware, the app and the printed parts are all open source.',
+    points: [
+      ['Four gestures', 'Tap, long press, double press and triple press can each send a shortcut, a sequence or a media key. Or hold a key down for push-to-talk.'],
+      ['Firmware', 'Portable C++ on the nRF52840. It stores up to 32 profiles on the pedal and is built to sleep when idle.'],
+      ['Configurator app', 'A Qt 6 / QML tray app that edits profiles over Bluetooth or USB. It is tested against the real firmware code.'],
+      ['Printed holder', 'Parametric FreeCAD scripts generate a case that screws into the footswitch and keeps the antenna outside the metal.'],
+    ],
+    images: [
+      { src: 'img/openpedal-configurator.jpg', alt: 'OpenPedal Configurator with a Teams calls profile: tap, long press and double press each send a keyboard shortcut' },
+      { src: 'img/openpedal-holder.jpg', alt: 'Exploded 3D render of the OpenPedal holder: end cap, controller board on its battery, and the threaded round body' },
+    ],
+  }],
   // Each project's status comes live from its GitHub repo (see index.html).
   // `repo` is owner/name. Until that repo exists (or while it's private), the card
   // shows `status` instead. Create a public repo with that name and the card goes live.
@@ -104,7 +119,7 @@ window.SITE = {
     },
     {
       name: 'OpenPedal', repo: 'JebadiahParillo/OpenPedal', status: 'In development',
-      tags: ['nRF', 'BLE HID', 'Windows'],
+      tags: ['nRF52840', 'BLE HID', 'Qt 6 / QML'],
       blurb: 'DIY wireless foot pedal on a Nordic nRF board that pairs with Windows as a Bluetooth keyboard, with a Configurator app to remap each button. Working on the bench; the v1.0.0 release is drafted, with build docs for others.',
     },
     {
