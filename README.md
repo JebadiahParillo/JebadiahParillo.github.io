@@ -10,7 +10,7 @@ Plain HTML, Tailwind (CDN), and vanilla JavaScript. No build step.
 |---|---|
 | `index.html` | The page layout, colors, and interactions |
 | `content.js` | All text: summary, skills, experience, projects, links. Edit this to update the site |
-| `img/` | Screenshots for the featured project |
+| `img/` | Pictures for the featured projects |
 | `resume.pdf` | Your résumé (add it yourself; use a copy without street address or phone) |
 | `.nojekyll` | Tells GitHub Pages to serve files as-is |
 
@@ -25,9 +25,9 @@ Plain HTML, Tailwind (CDN), and vanilla JavaScript. No build step.
    ```
 3. GitHub Pages republishes in about a minute.
 
-## Featured project
+## Featured projects
 
-`featured` in `content.js` puts one project in a large section right under the intro: a headline, a pitch, four points and screenshots from `img/`. Its `project` must match a project's `name`; the repo link, tags, live status and "try it live" button come from that project. A project with a `demo` link also shows "try it ↗" on its card.
+`featured` in `content.js` is a list. Each entry gets a large card right under the intro, in list order: a headline, a pitch, four points and pictures from `img/`. Its `project` must match a project's `name`; the repo link, tags, live status and "try it live" button come from that project. A project with a `demo` link also shows "try it ↗" on its card.
 
 ## Project statuses
 
