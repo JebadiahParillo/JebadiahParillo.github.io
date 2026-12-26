@@ -10,6 +10,8 @@ Plain HTML, Tailwind (CDN), and vanilla JavaScript. No build step.
 |---|---|
 | `index.html` | The page layout, colors, and interactions |
 | `content.js` | All text: summary, skills, experience, projects, links. Edit this to update the site |
+| `games.html`, `games/` | The Games page: one file per game, holding its rules and its drawing |
+| `tests/` | Tests of the game rules. Run `node --test tests/*.test.mjs` (Node 22 or newer) |
 | `img/` | Pictures for the featured projects |
 | `resume.pdf` | Your résumé (add it yourself; use a copy without street address or phone) |
 | `.nojekyll` | Tells GitHub Pages to serve files as-is |
@@ -43,6 +45,10 @@ Each entry in `projects` (in `content.js`) has a `repo` (`owner/name`). The page
 | *(the project's `status`)* | no public repo with that name |
 
 To bring an idea to life on the site, create a **public** repo with the name in its `repo` field. Private repos read as "no public repo."
+
+## Games
+
+`games.html` has one tab per game, and `games.html#snake` opens one directly. To add a game, copy the shape of `games/snake.js` (rules that never touch the page, plus a `mount` that draws them), load it in `games.html`, add it to `LIST` there, and test its rules in `tests/games.test.mjs`. Best results are kept in the visitor's own browser.
 
 ## Preview locally
 

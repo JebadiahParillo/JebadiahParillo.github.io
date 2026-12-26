@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Games · Jebadiah Parillo</title>
+  <meta name="description" content="Minesweeper, Solitaire, Snake and Falling blocks, playable in the browser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    // Same theme as index.html.
+    tailwind.config = { theme: { extend: {
+      fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], mono: ['JetBrains Mono', 'ui-monospace', 'monospace'] },
+      colors: {
+        panel: { 900: '#0a1215', 800: '#0f1b1f', 700: '#142429', 600: '#1d3238', 500: '#2e4a52' },
+        petrol: { DEFAULT: '#00b3b3', soft: '#5fd8d2', deep: '#009999' },
+        led: { green: '#97C459' },
+        ink: { 100: '#eef4f4', 300: '#a9bcbe', 500: '#7f9699' },
+      },
+    } } };
+  </script>
+  <link rel="stylesheet" href="games/games.css" />
+</head>
+<body class="font-sans text-ink-100 antialiased grid-bg min-h-screen">
+  <header class="sticky top-0 z-40 border-t-[3px] border-t-petrol-deep border-b border-panel-600 bg-panel-900/90 backdrop-blur">
+    <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between font-mono text-xs">
+      <a href="index.html" class="flex items-center gap-2"><span class="led led-on"></span><span>JP<span class="text-ink-500">://</span>controls</span></a>
+      <nav class="hidden md:flex items-center gap-6">
+        <a href="index.html#about" class="text-ink-300 hover:text-petrol">about</a>
+        <a href="index.html#skills" class="text-ink-300 hover:text-petrol">skills</a>
+        <a href="index.html#experience" class="text-ink-300 hover:text-petrol">experience</a>
+        <a href="index.html#projects" class="text-ink-300 hover:text-petrol">projects</a>
+        <a href="games.html" class="text-petrol" aria-current="page">games</a>
+        <a href="index.html#contact" class="text-ink-300 hover:text-petrol">contact</a>
+      </nav>
+      <button id="menuBtn" class="md:hidden border border-panel-500 rounded px-3 py-1.5 text-ink-300" aria-expanded="false" aria-controls="mobileNav">menu</button>
+    </div>
+    <nav id="mobileNav" class="md:hidden hidden border-t border-panel-600 font-mono text-sm">
+      <a href="index.html#about" class="block px-4 py-3 text-ink-300 border-b border-panel-700">about</a>
+      <a href="index.html#skills" class="block px-4 py-3 text-ink-300 border-b border-panel-700">skills</a>
+      <a href="index.html#experience" class="block px-4 py-3 text-ink-300 border-b border-panel-700">experience</a>
+      <a href="index.html#projects" class="block px-4 py-3 text-ink-300 border-b border-panel-700">projects</a>
+      <a href="games.html" class="block px-4 py-3 text-petrol border-b border-panel-700" aria-current="page">games</a>
+      <a href="index.html#contact" class="block px-4 py-3 text-ink-300">contact</a>
+    </nav>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-6 pb-16">
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-4 mb-6">
+      <h1 class="text-3xl font-semibold">Games</h1>
+      <div id="tabs" class="flex flex-wrap gap-2 font-mono text-xs" role="tablist" aria-label="Pick a game"></div>
+    </div>
+    <div id="panels"></div>
+  </main>
+
+  <script src="games/common.js"></script>
+  <script src="games/minesweeper.js"></script>
+  <script src="games/solitaire.js"></script>
+  <script src="games/snake.js"></script>
+  <script src="games/blocks.js"></script>
+  <script>
+    const $ = s => document.querySelector(s);
+    const menuBtn = $('#menuBtn'), mobileNav = $('#mobileNav');
+    menuBtn.addEventListener('click', () => { const open = !mobileNav.classList.toggle('hidden'); menuBtn.setAttribute('aria-expanded', open); menuBtn.textContent = open ? 'close' : 'menu'; });
+
+    // One tab per game. The address keeps the game (games.html#snake), and a game is only
+    // drawn when first opened. Leaving a tab pauses it; coming back carries on.
+    const LIST = [['minesweeper', 'Minesweeper'], ['solitaire', 'Solitaire'], ['snake', 'Snake'], ['blocks', 'Falling blocks']];
+    const live = {};
+    let current;
+    $('#tabs').innerHTML = LIST.map(([id, name]) => `<button class="gbtn" role="tab" id="tab-${id}" data-id="${id}" aria-controls="panel-${id}">${name}</button>`).join('');
+    $('#panels').innerHTML = LIST.map(([id]) => `<section id="panel-${id}" role="tabpanel" aria-labelledby="tab-${id}" hidden></section>`).join('');
+    function show(id) {
+      if (id === current) return;
+      live[current]?.pause();
+      current = id;
+      LIST.forEach(([k]) => {
+        const on = k === id, tab = $('#tab-' + k);
+        tab.setAttribute('aria-selected', on); tab.tabIndex = on ? 0 : -1; $('#panel-' + k).hidden = !on;
+      });
+      if (live[id]) live[id].resume(); else live[id] = Games[id].mount($('#panel-' + id));
+    }
+    const fromHash = () => { const id = location.hash.slice(1); show(LIST.some(([k]) => k === id) ? id : LIST[0][0]); };
+    const pick = id => { history.replaceState(null, '', '#' + id); show(id); };
+    $('#tabs').addEventListener('click', e => { const b = e.target.closest('[role="tab"]'); if (b) { pick(b.dataset.id); if (e.detail) b.blur(); } });
+    addEventListener('hashchange', fromHash);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) live[current].pause(); else live[current].resume(); });
+    document.addEventListener('keydown', e => {
+      const at = document.activeElement;
+      if (at?.role === 'tab' || at?.getAttribute?.('role') === 'tab') { // arrows move between tabs
+        const i = LIST.findIndex(([k]) => k === current), n = { ArrowRight: i + 1, ArrowLeft: i - 1 }[e.key];
+        if (n !== undefined) { e.preventDefault(); const id = LIST[(n + LIST.length) % LIST.length][0]; pick(id); $('#tab-' + id).focus(); return; }
+      }
+      // Space and Enter belong to a focused button or link, not to the game.
+      if ((e.key === ' ' || e.key === 'Enter') && at?.closest?.('button, a')) return;
+      if ((e.ctrlKey || e.metaKey || e.altKey) && e.key.toLowerCase() !== 'z') return;
+      if (live[current].key(e)) e.preventDefault();
+    });
+    fromHash();
+  </script>
+</body>
+</html>
