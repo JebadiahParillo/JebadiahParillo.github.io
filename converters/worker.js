@@ -23,18 +23,24 @@ let job = 0;
 const progress = (stage, value) => postMessage({ id: job, progress: { stage, value } });
 const once = make => { let p; return () => (p ??= make().catch(e => { p = undefined; throw e; })); };
 
-async function download(url) {
-  const res = await fetch(url).catch(() => { throw new Error('The converter could not be downloaded. Check the connection and try again.'); });
-  if (!res.ok) throw new Error(`Could not download the converter (${res.status}).`);
-  const total = +res.headers.get('content-length') || 0, parts = [];
-  let got = 0;
-  for (const reader = res.body.getReader(); ;) {
-    const { done, value } = await reader.read().catch(() => { throw new Error('The converter did not finish downloading. Check the connection and try again.'); });
-    if (done) break;
-    parts.push(value); got += value.length;
-    if (total) progress('loading converter', Math.min(got / total, 1));
+async function download(url, retry = true) {
+  try {
+    const res = await fetch(url, { cache: retry ? 'default' : 'no-store' });
+    if (!res.ok) throw new Error(`status ${res.status}`);
+    const total = +res.headers.get('content-length') || 0, parts = [];
+    let got = 0;
+    for (const reader = res.body.getReader(); ;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value); got += value.length;
+      if (total) progress('loading converter', Math.min(got / total, 1));
+    }
+    return new Uint8Array(await new Blob(parts).arrayBuffer());
+  } catch (e) {
+    // Two tabs fetching the same big file can break each other's cached copy, so try once more without the cache.
+    if (retry) return download(url, false);
+    throw new Error(`The converter could not be downloaded (${e.message}). Check the connection and try again.`);
   }
-  return new Uint8Array(await new Blob(parts).arrayBuffer());
 }
 const bytesOf = async file => new Uint8Array(await file.arrayBuffer());
 const textOf = async file => {
