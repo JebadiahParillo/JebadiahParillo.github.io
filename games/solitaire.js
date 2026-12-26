@@ -112,12 +112,14 @@
       const d = drag; drag = null;
       if (!d.els) { if (e.type === 'pointerup' && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 10) tap(d.id, d.i); return; }
       if (e.type === 'pointerup') {
-        // The pile under the middle of the dragged card, or the one that takes the card nearest to it.
-        const r = d.els[0].getBoundingClientRect(), x = r.left + r.width / 2;
-        const over = [...table.querySelectorAll('.slot')].map(s => [s.dataset.p, s.getBoundingClientRect()])
-          .filter(([, b]) => r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top)
-          .sort((a, b) => Math.abs(a[1].left + a[1].width / 2 - x) - Math.abs(b[1].left + b[1].width / 2 - x));
-        over.some(([id]) => move(g, d.id, d.i, id));
+        // The pile the card covers most, counting the whole fanned column. Mostly over its own pile: it stays.
+        const r = d.els[0].getBoundingClientRect();
+        const over = [...table.querySelectorAll('.slot')].map(el => {
+          const id = el.dataset.p, b = el.getBoundingClientRect(), end = id === d.id ? { bottom: r.bottom - (e.clientY - d.y) } : el.lastElementChild.getBoundingClientRect();
+          const wide = Math.min(r.right, b.right) - Math.max(r.left, b.left), high = Math.min(r.bottom, Math.max(b.bottom, end.bottom)) - Math.max(r.top, b.top);
+          return [id, wide > 0 && high > 0 ? wide * high : 0];
+        }).filter(o => o[1]).sort((x, y) => y[1] - x[1]);
+        if (over[0]?.[0] !== d.id) over.some(([id]) => move(g, d.id, d.i, id));
       }
       sel = null; last = null; render();
     };

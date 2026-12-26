@@ -43,8 +43,8 @@
     return false;
   }
   function lock(g) {
-    let above = false;
-    each(g.piece, (x, y) => { if (y < 0) above = true; else g.board[y][x] = g.piece.type; });
+    let above = true; // the game ends when a whole piece locks above the board
+    each(g.piece, (x, y) => { if (y >= 0) { above = false; g.board[y][x] = g.piece.type; } });
     const kept = g.board.filter(row => row.some(v => !v)), cleared = H - kept.length;
     g.board = [...empty().slice(0, cleared), ...kept];
     g.score += [0, 100, 300, 500, 800][cleared] * g.level;

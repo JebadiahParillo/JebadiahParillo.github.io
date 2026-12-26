@@ -22,6 +22,8 @@ globalThis.GameKit = {
       <div class="flex flex-wrap gap-x-5 gap-y-1 text-ink-500">${stats.map(([id, label]) => `<span>${label} <span class="text-ink-100" data-s="${id}"></span></span>`).join('')}</div>
       <div class="flex flex-wrap gap-2">${buttons.map(([id, label]) => `<button class="gbtn" data-b="${id}">${label}</button>`).join('')}</div>
     </div><p class="mb-3 font-mono text-xs text-petrol-soft min-h-[1rem]" role="status" data-msg></p><div data-stage></div>`;
+    // A clicked button must not keep the keyboard, or Space would press it again mid-game.
+    root.addEventListener('click', e => { if (e.detail) e.target.closest('.gbtn')?.blur(); });
     const at = (k, v) => root.querySelector(`[data-${k}${v ? `="${v}"` : ''}]`);
     return {
       stage: at('stage'), button: id => at('b', id),

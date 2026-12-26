@@ -65,13 +65,14 @@
     const menuBtn = $('#menuBtn'), mobileNav = $('#mobileNav');
     menuBtn.addEventListener('click', () => { const open = !mobileNav.classList.toggle('hidden'); menuBtn.setAttribute('aria-expanded', open); menuBtn.textContent = open ? 'close' : 'menu'; });
 
+    // Enter on a tab moves the keyboard into the game.
     // One tab per game. The address keeps the game (games.html#snake), and a game is only
     // drawn when first opened. Leaving a tab pauses it; coming back carries on.
     const LIST = [['minesweeper', 'Minesweeper'], ['solitaire', 'Solitaire'], ['snake', 'Snake'], ['blocks', 'Falling blocks']];
     const live = {};
     let current;
     $('#tabs').innerHTML = LIST.map(([id, name]) => `<button class="gbtn" role="tab" id="tab-${id}" data-id="${id}" aria-controls="panel-${id}">${name}</button>`).join('');
-    $('#panels').innerHTML = LIST.map(([id]) => `<section id="panel-${id}" role="tabpanel" aria-labelledby="tab-${id}" hidden></section>`).join('');
+    $('#panels').innerHTML = LIST.map(([id]) => `<section id="panel-${id}" role="tabpanel" tabindex="0" aria-labelledby="tab-${id}" hidden></section>`).join('');
     function show(id) {
       if (id === current) return;
       live[current]?.pause();
@@ -84,7 +85,7 @@
     }
     const fromHash = () => { const id = location.hash.slice(1); show(LIST.some(([k]) => k === id) ? id : LIST[0][0]); };
     const pick = id => { history.replaceState(null, '', '#' + id); show(id); };
-    $('#tabs').addEventListener('click', e => { const b = e.target.closest('[role="tab"]'); if (b) { pick(b.dataset.id); if (e.detail) b.blur(); } });
+    $('#tabs').addEventListener('click', e => { const b = e.target.closest('[role="tab"]'); if (b) { pick(b.dataset.id); if (e.detail) b.blur(); else $('#panel-' + current).focus(); } });
     addEventListener('hashchange', fromHash);
     document.addEventListener('visibilitychange', () => { if (document.hidden) live[current].pause(); else live[current].resume(); });
     document.addEventListener('keydown', e => {

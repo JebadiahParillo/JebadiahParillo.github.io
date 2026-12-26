@@ -55,6 +55,15 @@ const count = g => g.stock.length + g.waste.length + [...g.found, ...g.tab].redu
 const card = (s, r, up = true) => ({ s, r, up });
 const table = o => ({ stock: [], waste: [], found: [[], [], [], []], tab: [[], [], [], [], [], [], []], moves: 0, history: [], ...o });
 
+test('minesweeper: a chord does nothing until enough flags are placed', () => {
+  const g = M.create({ w: 9, h: 9, mines: 10, rng: seeded(3) });
+  M.open(g, 40);
+  const opened = g.cells.filter(c => c.open).length;
+  g.cells.forEach((c, i) => { if (c.open && c.n) M.chord(g, i); });
+  assert.equal(g.cells.filter(c => c.open).length, opened);
+  assert.equal(g.status, 'playing');
+});
+
 test('solitaire: the deal has 52 different cards in the usual layout', () => {
   const g = K.create(seeded(5));
   assert.equal(count(g), 52);
@@ -75,6 +84,16 @@ test('solitaire: only legal moves are accepted', () => {
   assert.equal(K.move(g, 't5', 0, 'f0'), true);
   assert.equal(K.move(g, 't6', 0, 'f0'), true);
   assert.equal(K.move(g, 't1', 0, 'f1'), false, 'a stack cannot go to a foundation');
+});
+
+test('solitaire: foundations go up one rank in one suit, columns go down one rank', () => {
+  const g = table({ found: [[card(0, 1)], [], [], []], tab: [[card(2, 2)], [card(0, 3)], [card(0, 2)], [card(1, 7)], [card(2, 9)], [card(3, 8)], []] });
+  assert.equal(K.move(g, 't0', 0, 'f0'), false, 'wrong suit');
+  assert.equal(K.move(g, 't1', 0, 'f0'), false, 'skips a rank');
+  assert.equal(K.move(g, 't3', 0, 't4'), false, 'red 7 on black 9 skips a rank');
+  assert.equal(K.move(g, 't5', 0, 't4'), true);
+  assert.equal(K.move(g, 't2', 0, 'f0'), true);
+  assert.equal(K.move(g, 't1', 0, 'f0'), true);
 });
 
 test('solitaire: undo restores the table, the stock recycles in order, no card is lost', () => {
@@ -121,6 +140,13 @@ test('snake: cannot reverse, even with two quick turns, and dies at the wall', (
   assert.equal(g.over, true);
 });
 
+test('snake: dies when it runs into itself', () => {
+  const g = S.create({ w: 10, h: 10, rng: seeded(1) });
+  g.body = [[4, 4], [4, 5], [5, 5], [5, 4], [6, 4]]; g.dir = 'right'; g.food = [0, 0];
+  S.step(g);
+  assert.equal(g.over, true);
+});
+
 test('snake: may move into the cell its tail is leaving', () => {
   const g = S.create({ w: 10, h: 10, rng: seeded(1) });
   g.body = [[4, 4], [4, 5], [5, 5], [5, 4]]; g.dir = 'right'; g.food = [0, 0];
@@ -139,6 +165,35 @@ test('blocks: a full row clears, scores and moves the rest down', () => {
   assert.equal(g.board[19][5], 'T');
   assert.equal(g.board[19][0], 'I');
   assert.equal(g.board.length, 20);
+});
+
+test('blocks: four rows at level 2 score 800 times 2', () => {
+  const g = B.create(seeded(2));
+  for (let y = 16; y < 20; y++) { g.board[y] = Array(10).fill('T'); g.board[y][0] = null; }
+  g.level = 2; g.lines = 10;
+  g.piece = { type: 'I', cells: [[1], [1], [1], [1]], x: 0, y: 16 };
+  B.fall(g);
+  assert.equal(g.score, 1600);
+  assert.equal(g.lines, 14);
+});
+
+test('blocks: turning is clockwise', () => {
+  const g = B.create(seeded(2));
+  g.piece = { type: 'L', cells: [[0, 0, 1], [1, 1, 1], [0, 0, 0]], x: 3, y: 5 };
+  B.rotate(g);
+  assert.deepEqual(g.piece.cells, [[0, 1, 0], [0, 1, 0], [0, 1, 1]]);
+});
+
+test('blocks: a piece that locks partly above the board does not end the game, one fully above does', () => {
+  const bar = { type: 'I', cells: [[1], [1], [1], [1]], x: 0 };
+  const partly = B.create(seeded(2));
+  partly.board[3][0] = 'T'; partly.piece = { ...bar, y: -1 };
+  B.fall(partly);
+  assert.equal(partly.over, false);
+  const fully = B.create(seeded(2));
+  fully.board[0][0] = 'T'; fully.piece = { ...bar, y: -4 };
+  B.fall(fully);
+  assert.equal(fully.over, true);
 });
 
 test('blocks: pieces stay inside the walls when moved and turned', () => {

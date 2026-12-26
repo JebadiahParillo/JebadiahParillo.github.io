@@ -88,14 +88,15 @@
     // Touch: a long press flags. The click that follows it is swallowed.
     grid.addEventListener('pointerdown', e => {
       const i = cellOf(e);
-      press = { long: false };
-      if (i < 0 || e.pointerType === 'mouse') return;
+      clearTimeout(press?.t); // a second finger means a pinch, not a long press
+      press = { long: !e.isPrimary, touch: e.pointerType !== 'mouse' };
+      if (i < 0 || !press.touch || !e.isPrimary) return;
       const p = press;
       p.t = setTimeout(() => { p.long = true; act(i, true); }, 400);
     });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => grid.addEventListener(n, () => clearTimeout(press?.t)));
     grid.addEventListener('click', e => { const i = cellOf(e); if (i >= 0 && !(press?.long && e.detail)) act(i, flagMode); });
-    grid.addEventListener('contextmenu', e => { e.preventDefault(); const i = cellOf(e); if (i >= 0 && !press?.t) act(i, true); });
+    grid.addEventListener('contextmenu', e => { e.preventDefault(); const i = cellOf(e); if (i >= 0 && !press?.touch) act(i, true); });
     grid.addEventListener('focusin', e => { const i = cellOf(e); if (i >= 0) { grid.children[focus].tabIndex = -1; focus = i; grid.children[i].tabIndex = 0; } });
 
     Object.keys(LEVELS).forEach(l => ui.button(l).addEventListener('click', () => { level = l; start(); }));
