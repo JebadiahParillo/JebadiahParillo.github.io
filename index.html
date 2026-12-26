@@ -47,7 +47,6 @@
     <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between font-mono text-xs">
       <a href="#top" class="flex items-center gap-2"><span class="led led-on"></span><span>JP<span class="text-ink-500">://</span>controls</span></a>
       <nav class="hidden md:flex items-center gap-6">
-        <a href="#featured" class="nav-link text-ink-300 hover:text-petrol">featured</a>
         <a href="#about" class="nav-link text-ink-300 hover:text-petrol">about</a>
         <a href="#skills" class="nav-link text-ink-300 hover:text-petrol">skills</a>
         <a href="#experience" class="nav-link text-ink-300 hover:text-petrol">experience</a>
@@ -58,7 +57,6 @@
       <button id="menuBtn" class="md:hidden border border-panel-500 rounded px-3 py-1.5 text-ink-300" aria-expanded="false" aria-controls="mobileNav">menu</button>
     </div>
     <nav id="mobileNav" class="md:hidden hidden border-t border-panel-600 font-mono text-sm">
-      <a href="#featured" class="block px-4 py-3 text-ink-300 border-b border-panel-700">featured</a>
       <a href="#about" class="block px-4 py-3 text-ink-300 border-b border-panel-700">about</a>
       <a href="#skills" class="block px-4 py-3 text-ink-300 border-b border-panel-700">skills</a>
       <a href="#experience" class="block px-4 py-3 text-ink-300 border-b border-panel-700">experience</a>
@@ -79,7 +77,7 @@
       <p class="mt-6 max-w-2xl text-ink-300 leading-relaxed" data-f="summary"></p>
       <div class="mt-8 flex flex-wrap gap-3 font-mono text-sm">
         <a id="resume" class="px-5 py-2.5 rounded bg-petrol text-panel-900 font-semibold hover:bg-petrol-soft">download résumé ↓</a>
-        <a href="#featured" class="px-5 py-2.5 rounded border border-panel-500 hover:border-petrol hover:text-petrol">see what I'm building</a>
+        <a href="#projects" class="px-5 py-2.5 rounded border border-panel-500 hover:border-petrol hover:text-petrol">see what I'm building</a>
         <a href="#experience" class="px-5 py-2.5 rounded border border-panel-500 hover:border-petrol hover:text-petrol">view experience</a>
         <a href="#contact" class="px-5 py-2.5 rounded border border-panel-500 hover:border-petrol hover:text-petrol">get in touch</a>
       </div>
@@ -89,11 +87,6 @@
         <div class="rounded-lg border border-panel-600 bg-panel-800 p-4"><div class="text-[11px] text-ink-500 uppercase tracking-wider">plc platforms</div><div class="text-xl mt-1">Siemens · CLICK</div></div>
         <div class="rounded-lg border border-panel-600 bg-panel-800 p-4"><div class="text-[11px] text-ink-500 uppercase tracking-wider">standards</div><div class="text-xl mt-1">UL 508A</div></div>
       </div>
-    </section>
-
-    <section id="featured" class="py-16 border-t border-panel-600 reveal">
-      <h2 class="font-mono text-xs text-petrol uppercase tracking-widest mb-6">featured projects</h2>
-      <div id="featList" class="space-y-16"></div>
     </section>
 
     <section id="about" class="py-16 border-t border-panel-600 reveal">
@@ -125,6 +118,10 @@
 
     <section id="projects" class="py-16 border-t border-panel-600 reveal">
       <h2 class="font-mono text-xs text-petrol uppercase tracking-widest mb-6">04 / projects</h2>
+      <div id="featured" class="mb-16 scroll-mt-20">
+        <div id="featList" class="space-y-16"></div>
+      </div>
+      <h3 class="font-mono text-xs text-petrol uppercase tracking-widest mb-6">more projects</h3>
       <div id="projectGrid" class="grid md:grid-cols-2 gap-4"></div>
     </section>
 
@@ -213,7 +210,9 @@
       return { label: 'Paused', led: LED.dim, cls: 'text-ink-500', note };
     }
     const repoUrl = p => `https://github.com/${p.repo}`;
-    $('#projectGrid').innerHTML = S.projects.map((p, i) => `
+    // Featured projects have a large card above, so they get no tile here.
+    const tiles = S.projects.filter(p => !(S.featured || []).some(F => F.project === p.name));
+    $('#projectGrid').innerHTML = tiles.map((p, i) => `
       <article class="rounded-lg border border-panel-600 bg-panel-800 p-5 hover:border-petrol/60 transition flex flex-col min-w-0" data-i="${i}">
         <div class="flex items-start justify-between gap-3 font-mono text-[11px] uppercase tracking-wider">
           <span class="text-ink-500">${p.tags.join(' · ')}</span>
@@ -225,7 +224,7 @@
           <span class="repo truncate">${p.repo}</span><span class="shrink-0 flex items-center gap-3">${p.demo ? `<a class="text-petrol hover:underline" href="${p.demo}" target="_blank" rel="noopener">try it ↗</a>` : ''}<span class="note"></span></span>
         </div>
       </article>`).join('');
-    S.projects.forEach((p, i) => {
+    tiles.forEach((p, i) => {
       const card = $(`#projectGrid [data-i="${i}"]`), el = card.querySelector('.status'), note = card.querySelector('.note');
       const paint = st => { el.className = `status shrink-0 flex items-center gap-2 hover:underline ${st.cls}`; el.innerHTML = `<span class="${st.led}"></span>${st.label}`; note.textContent = st.note; };
       if (!p.repo) return paint(statusOf(p, false));
@@ -240,7 +239,7 @@
     // Featured projects: text from S.featured; links, tags and live status from the matching project.
     (() => {
       const feats = (S.featured || []).map(F => ({ F, p: S.projects.find(x => x.name === F.project) })).filter(x => x.p);
-      if (!feats.length) { $('#featured').hidden = true; $$('a[href="#featured"]').forEach(a => a.hidden = true); return; }
+      if (!feats.length) { $('#featured').hidden = true; return; }
       const btn = 'px-5 py-2.5 rounded', solid = `${btn} bg-petrol text-panel-900 font-semibold hover:bg-petrol-soft`, outline = `${btn} border border-panel-500 hover:border-petrol hover:text-petrol`;
       const statusCls = 'feat-status font-mono text-[11px] uppercase tracking-wider flex items-center gap-2 [&[href]]:hover:underline';
       $('#featList').innerHTML = feats.map(({ F, p }) => {
@@ -295,7 +294,7 @@
     menuBtn.addEventListener('click', () => { const open = !mobileNav.classList.toggle('hidden'); menuBtn.setAttribute('aria-expanded', open); menuBtn.textContent = open ? 'close' : 'menu'; });
     mobileNav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { mobileNav.classList.add('hidden'); menuBtn.textContent = 'menu'; menuBtn.setAttribute('aria-expanded', false); }));
 
-    const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: .12 });
+    const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { rootMargin: '0px 0px -12% 0px' });
     $$('.reveal').forEach(el => io.observe(el));
     const spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) $$('.nav-link').forEach(l => l.classList.toggle('active', l.hash === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
     $$('section[id]').forEach(s => spy.observe(s));

@@ -63,7 +63,8 @@ window.SITE = {
     degree: 'B.S. Electrical & Computer Engineering',
     detail: 'Concentration in Electronics · Minor in Mathematics',
   },
-  // The featured projects shown right under the intro, in this order. `project`
+  // The featured projects shown at the top of the projects section, in this order,
+  // as large cards in place of their tiles. `project`
   // must match a project's `name` below; its repo, demo link and tags come from there.
   // `sourceLink: false` leaves out the "source on github" button, for closed-source projects.
   featured: [{
