@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Converters · Jebadiah Parillo</title>
+  <meta name="description" content="Convert images, video, audio, documents, spreadsheets, data files and archives in your browser, plus a unit converter. Files never leave your computer." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = { theme: { extend: {
+      fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], mono: ['JetBrains Mono', 'ui-monospace', 'monospace'] },
+      colors: {
+        panel: { 900: '#0a1215', 800: '#0f1b1f', 700: '#142429', 600: '#1d3238', 500: '#2e4a52' },
+        petrol: { DEFAULT: '#00b3b3', soft: '#5fd8d2', deep: '#009999' },
+        led: { green: '#97C459' },
+        ink: { 100: '#eef4f4', 300: '#a9bcbe', 500: '#7f9699' },
+      },
+    } } };
+  </script>
+  <style>
+    body { background: #0a1215; }
+    .grid-bg { background-image: linear-gradient(rgba(0,179,179,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(0,179,179,.045) 1px, transparent 1px); background-size: 32px 32px; }
+    .led { width: 8px; height: 8px; border-radius: 9999px; display: inline-block; }
+    .led-on { background: #97C459; box-shadow: 0 0 8px #97C459; animation: pulse 2.4s ease-in-out infinite; }
+    .led-petrol { background: #00b3b3; box-shadow: 0 0 8px #00b3b3; }
+    @keyframes pulse { 50% { opacity: .45; } }
+    .nav-link.active { color: #00b3b3; }
+    .chip[aria-pressed="true"] { border-color: #00b3b3; color: #00b3b3; background: rgba(0,179,179,.10); }
+    :focus-visible { outline: 2px solid #00b3b3; outline-offset: 2px; }
+    ::selection { background: #009999; color: #ffffff; }
+    @media (prefers-reduced-motion: reduce) { .reveal, .job-body { transition: none; } .led-on, .caret::after { animation: none; } }
+  </style>
+</head>
+<body class="font-sans text-ink-100 antialiased grid-bg min-h-screen">
+  <header class="sticky top-0 z-40 border-t-[3px] border-t-petrol-deep border-b border-panel-600 bg-panel-900/90 backdrop-blur">
+    <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between font-mono text-xs">
+      <a href="index.html" class="flex items-center gap-2"><span class="led led-on"></span><span>JP<span class="text-ink-500">://</span>controls</span></a>
+      <nav class="hidden md:flex items-center gap-6">
+        <a href="index.html#about" class="nav-link text-ink-300 hover:text-petrol">about</a>
+        <a href="index.html#skills" class="nav-link text-ink-300 hover:text-petrol">skills</a>
+        <a href="index.html#experience" class="nav-link text-ink-300 hover:text-petrol">experience</a>
+        <a href="index.html#projects" class="nav-link text-ink-300 hover:text-petrol">projects</a>
+        <a href="converters.html" aria-current="page" class="nav-link active text-ink-300 hover:text-petrol">converters</a>
+        <a href="index.html#contact" class="nav-link text-ink-300 hover:text-petrol">contact</a>
+      </nav>
+      <button id="menuBtn" class="md:hidden border border-panel-500 rounded px-3 py-1.5 text-ink-300" aria-expanded="false" aria-controls="mobileNav">menu</button>
+    </div>
+    <nav id="mobileNav" class="md:hidden hidden border-t border-panel-600 font-mono text-sm">
+      <a href="index.html#about" class="block px-4 py-3 text-ink-300 border-b border-panel-700">about</a>
+      <a href="index.html#skills" class="block px-4 py-3 text-ink-300 border-b border-panel-700">skills</a>
+      <a href="index.html#experience" class="block px-4 py-3 text-ink-300 border-b border-panel-700">experience</a>
+      <a href="index.html#projects" class="block px-4 py-3 text-ink-300 border-b border-panel-700">projects</a>
+      <a href="converters.html" aria-current="page" class="block px-4 py-3 text-ink-300 border-b border-panel-700">converters</a>
+      <a href="index.html#contact" class="block px-4 py-3 text-ink-300">contact</a>
+    </nav>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4">
+    <section class="pt-12 pb-16">
+      <h1 class="text-3xl md:text-4xl font-semibold tracking-tight">Converters</h1>
+      <p class="mt-4 max-w-2xl text-ink-300 leading-relaxed">Files are converted in your browser and never uploaded. <a href="#units" class="text-petrol underline underline-offset-4">Unit converter</a> is below.</p>
+
+      <h2 id="files-title" class="font-mono text-xs text-petrol uppercase tracking-widest mt-12 mb-6">01 / files</h2>
+      <label id="dropZone" class="block rounded-lg border-2 border-dashed border-panel-500 bg-panel-800 px-6 py-12 text-center cursor-pointer hover:border-petrol focus-within:border-petrol">
+        <input id="fileInput" type="file" multiple class="sr-only" />
+        <span class="block text-lg font-medium">Drop files here, or click to choose</span>
+        <span class="block text-ink-500 text-sm mt-2">Images, video, audio, documents, PDFs, spreadsheets, data files, archives</span>
+      </label>
+      <ul id="files" class="mt-4 space-y-3"></ul>
+      <div id="fileActions" class="hidden mt-4 flex flex-wrap gap-3 font-mono text-sm">
+        <button id="convertAll" class="px-5 py-2.5 rounded bg-petrol text-panel-900 font-semibold hover:bg-petrol-soft disabled:opacity-40 disabled:pointer-events-none">convert all</button>
+        <button id="clearFiles" class="px-5 py-2.5 rounded border border-panel-500 hover:border-petrol hover:text-petrol">clear</button>
+      </div>
+      <details class="mt-6 text-sm">
+        <summary class="cursor-pointer font-mono text-ink-300 hover:text-petrol">supported formats</summary>
+        <div id="formats" class="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        <p class="mt-4 text-ink-500 leading-relaxed">Each kind loads its converter the first time you use it. Long or high resolution video is slow in a browser. Any other file can be packed into a zip, 7z or tar.</p>
+        <p class="mt-2 text-ink-500 leading-relaxed">Built on <a class="underline hover:text-petrol" href="https://imagemagick.org">ImageMagick</a>, <a class="underline hover:text-petrol" href="https://ffmpegwasm.netlify.app">ffmpeg.wasm</a>, <a class="underline hover:text-petrol" href="https://pandoc.org">pandoc</a>, <a class="underline hover:text-petrol" href="https://mozilla.github.io/pdf.js/">PDF.js</a>, <a class="underline hover:text-petrol" href="https://sheetjs.com">SheetJS</a> and <a class="underline hover:text-petrol" href="https://7-zip.org">7-Zip</a>.</p>
+      </details>
+    </section>
+
+    <section id="units" class="py-16 border-t border-panel-600 scroll-mt-14">
+      <h2 class="font-mono text-xs text-petrol uppercase tracking-widest mb-6">02 / units</h2>
+      <div id="unitCats" class="flex flex-wrap gap-2 mb-6 font-mono text-xs" role="group" aria-label="Kind of unit"></div>
+      <div class="rounded-lg border border-panel-600 bg-panel-800 p-5 font-mono text-sm">
+        <div class="grid md:grid-cols-[1fr_1fr_auto_1fr] gap-4 items-end">
+          <label class="block text-ink-500 text-xs">value<input id="unitValue" type="number" step="any" value="1" class="mt-2 w-full bg-panel-900 border border-panel-500 rounded px-3 py-2 text-ink-100 text-base" /></label>
+          <label class="block text-ink-500 text-xs min-w-0">from<select id="unitFrom" class="mt-2 w-full bg-panel-900 border border-panel-500 rounded px-3 py-2.5 text-ink-100 text-sm"></select></label>
+          <button id="unitSwap" class="rounded border border-panel-500 px-3 py-2 hover:border-petrol hover:text-petrol" aria-label="Swap units">⇄</button>
+          <label class="block text-ink-500 text-xs min-w-0">to<select id="unitTo" class="mt-2 w-full bg-panel-900 border border-panel-500 rounded px-3 py-2.5 text-ink-100 text-sm"></select></label>
+        </div>
+        <output id="unitResult" for="unitValue unitFrom unitTo" class="block mt-6 text-2xl md:text-3xl text-petrol break-all"></output>
+        <dl id="unitAll" class="mt-6 grid sm:grid-cols-2 gap-x-10"></dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-panel-600 mt-8">
+    <div class="max-w-5xl mx-auto px-4 py-6 font-mono text-xs text-ink-500">© <span id="year"></span> Jebadiah Parillo</div>
+  </footer>
+
+  <script type="module" src="converters/app.js"></script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const menuBtn = document.getElementById('menuBtn'), mobileNav = document.getElementById('mobileNav');
+    menuBtn.addEventListener('click', () => { const open = !mobileNav.classList.toggle('hidden'); menuBtn.setAttribute('aria-expanded', open); menuBtn.textContent = open ? 'close' : 'menu'; });
+  </script>
+</body>
+</html>
