@@ -99,7 +99,6 @@ window.SITE = {
     ],
   }, {
     project: 'PLC diff',
-    sourceLink: false,
     headline: 'See what changed in a PLC program, right in the pull request.',
     pitch:
       'PLC projects often live in shared folders with version numbers in the file name, and Git shows them as walls of XML. PLC diff reads the exported program and writes a short, readable list of what really changed, so a teammate can review it before it goes to a machine. The first working version reads PLCopen XML with Structured Text; Siemens TIA Portal and Rockwell exports come next.',
