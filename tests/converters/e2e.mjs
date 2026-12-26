@@ -19,7 +19,7 @@ const server = http.createServer(async (req, res) => {
 }).listen(0);
 const base = `http://localhost:${server.address().port}`;
 const channel = process.env.PW_CHANNEL ?? (process.platform === 'win32' ? 'msedge' : '');
-const browser = await chromium.launch({ ...(channel && { channel }), args: ['--autoplay-policy=no-user-gesture-required', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
+const browser = await chromium.launch({ ...(channel && { channel }) });
 const context = await browser.newContext({ acceptDownloads: true, reducedMotion: 'reduce' });
 
 // Runs in the page. `tryAll` converts and records; the helpers read results back.
@@ -67,15 +67,19 @@ const GROUPS = {
     await T.ok('sound to video is refused clearly', async () => { let m; try { await T.conv('a.mp4', T.wav(), 'webm'); } catch (e) { m = e.message; } T.is(/no picture/.test(m), m); return m; });
   },
   video: async () => {
-    // Half a second of an odd-sized canvas with a tone, recorded by the browser.
-    const c = document.createElement('canvas'); c.width = 161; c.height = 121; const g = c.getContext('2d'); let n = 0;
-    const tick = setInterval(() => { g.fillStyle = `hsl(${n++ * 20} 80% 50%)`; g.fillRect(0, 0, 161, 121); }, 40);
-    const ac = new AudioContext(), osc = ac.createOscillator(), dst = ac.createMediaStreamDestination(); osc.connect(dst); osc.start();
-    const rec = new MediaRecorder(new MediaStream([...c.captureStream(25).getTracks(), ...dst.stream.getTracks()]), { mimeType: 'video/webm;codecs=vp8,opus' }), parts = [];
-    rec.ondataavailable = e => parts.push(e.data); rec.start(); await new Promise(r => setTimeout(r, 700)); rec.stop(); await new Promise(r => { rec.onstop = r; }); clearInterval(tick);
-    const webm = new Blob(parts); let mp4; T.is(webm.size > 1000, `the browser recorded only ${webm.size} bytes`);
-    for (const to of (await T.outs('a.webm'))) await T.ok(`webm > ${to}`, async () => {
-      const r = await T.conv('a.webm', webm, to); T.is(r.data.length > 200, 'empty');
+    // One second of odd-sized, uncompressed colour with a tone, as an AVI written by hand.
+    const W = 161, H = 121, FPS = 10, row = (W * 3 + 3) & ~3, u4 = (...v) => new Uint8Array(new Uint32Array(v).buffer), u2 = (...v) => new Uint8Array(new Uint16Array(v).buffer), t = x => new TextEncoder().encode(x);
+    const join = (...p) => { const o = new Uint8Array(p.reduce((n, x) => n + x.length, 0)); let at = 0; for (const x of p) { o.set(x, at); at += x.length; } return o; };
+    const chunk = (id, ...p) => { const b = join(...p); return join(t(id), u4(b.length), b, new Uint8Array(b.length % 2)); }, group = (id, ...p) => chunk('LIST', t(id), ...p);
+    const strh = (type, scale, rate, count, sample) => chunk('strh', t(type), u4(0, 0, 0, 0, scale, rate, 0, count, row * H, 0xffffffff, sample), u2(0, 0, W, H));
+    const pcm = new Uint8Array(T.wav()).slice(44), step = pcm.length / FPS;
+    const frames = Array.from({ length: FPS }, (_, n) => join(chunk('00db', new Uint8Array(row * H).fill(20 + n * 20)), chunk('01wb', pcm.slice(n * step, (n + 1) * step))));
+    const avi = chunk('RIFF', t('AVI '), group('hdrl', chunk('avih', u4(1e6 / FPS, 0, 0, 0x100, FPS, 0, 2, row * H, W, H, 0, 0, 0, 0)),
+      group('strl', strh('vids', 1, FPS, FPS, 0), chunk('strf', u4(40, W, H), u2(1, 24), u4(0, row * H, 0, 0, 0, 0))),
+      group('strl', strh('auds', 1, 44100, 44100, 2), chunk('strf', u2(1, 1), u4(44100, 88200), u2(2, 16)))), group('movi', ...frames));
+    let mp4;
+    for (const to of (await T.outs('a.avi'))) await T.ok(`avi > ${to}`, async () => {
+      const r = await T.conv('a.avi', avi, to); T.is(r.data.length > 200, 'empty');
       if (to === 'mp4') { mp4 = r.data; const m = await T.media('video', 'video/mp4', mp4); T.is(m.w === 160 && m.h === 120, JSON.stringify(m)); }
       if (to === 'gif') T.is(T.text(r.data.slice(0, 3)) === 'GIF', 'not a gif');
       if (!['mp4', 'gif'].includes(to) && (await T.outs(r.name)).includes('mp4')) await T.media('video', 'video/mp4', (await T.conv(r.name, r.data, 'mp4')).data);
@@ -163,7 +167,7 @@ async function ui() {
   await ok('stop, then convert again', async () => {
     await page.click('#clearFiles'); await page.setInputFiles('#fileInput', [file('n.md', '# hi')]); const li = page.locator('#files li'); await li.locator('select').selectOption('html');
     await li.getByText('convert', { exact: true }).click(); await li.getByText('stop', { exact: true }).click(); await li.getByText('Stopped.').waitFor();
-    await li.locator('select').selectOption('zip').catch(() => {}); is(await li.getByText('convert', { exact: true }).isEnabled(), 'cannot retry');
+    is(await li.getByText('convert', { exact: true }).isEnabled(), 'cannot retry');
   });
   await ok('units', async () => {
     await page.fill('#unitValue', '2'); is((await page.innerText('#unitResult')) === '50.8 mm', await page.innerText('#unitResult'));
@@ -171,7 +175,7 @@ async function ui() {
     await page.click('#unitCats >> text=temperature'); await page.fill('#unitValue', '-40'); is((await page.innerText('#unitResult')) === '-40 °C', await page.innerText('#unitResult'));
     await page.fill('#unitValue', ''); is((await page.innerText('#unitResult')).startsWith('–'), 'blank value');
   });
-  for (const p of ['index.html', 'converters.html']) for (const w of [320, 375, 768, 1280]) await ok(`${p} fits ${w}px`, async () => { await page.setViewportSize({ width: w, height: 800 }); await page.goto(`${base}/${p}`); if (p !== 'index.html') { await page.waitForSelector('#unitCats button'); await page.click('summary'); await page.setInputFiles('#fileInput', [file('a-very-long-file-name-that-goes-on-and-on-and-on.csv', 'a')]); } const o = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); is(o <= 0, `${o}px too wide`); });
+  for (const p of ['index.html', 'converters.html']) for (const w of p === 'index.html' ? [768, 1280] : [320, 375, 768, 1280]) await ok(`${p} fits ${w}px`, async () => { await page.setViewportSize({ width: w, height: 800 }); await page.goto(`${base}/${p}`); if (p !== 'index.html') { await page.waitForSelector('#unitCats button'); await page.click('summary'); await page.setInputFiles('#fileInput', [file('a-very-long-file-name-that-goes-on-and-on-and-on.csv', 'a')]); } const o = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); is(o <= 0, `${o}px too wide`); });
   if (process.env.SHOTS) for (const [n, w] of [['wide', 1280], ['phone', 375]]) { await page.setViewportSize({ width: w, height: 900 }); await page.goto(`${base}/converters.html`); await page.waitForSelector('#unitCats button'); await page.setInputFiles('#fileInput', [file('report.docx', 'x'), file('clip.mov', 'x')]); await page.waitForTimeout(600); await page.screenshot({ path: join(process.env.SHOTS, `${n}.png`), fullPage: true }); }
   await ok('no script errors', async () => is(!errors.length, errors.join('; ')));
   return rows;

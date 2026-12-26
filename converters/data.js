@@ -35,12 +35,13 @@ export function objectToXml(data) {
   return '<?xml version="1.0" encoding="UTF-8"?>\n' + body;
 }
 
-// H.264 needs even sizes.
-const X264 = ['-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k'];
+// H.264 and WMV need even sizes.
+const EVEN = ['-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2'];
+const X264 = [...EVEN, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k'];
 const ARGS = {
   mp4: [...X264, '-movflags', '+faststart'], mov: X264, mkv: X264,
   webm: ['-c:v', 'libvpx', '-crf', '10', '-b:v', '2M', '-deadline', 'realtime', '-cpu-used', '5', '-c:a', 'libopus'],
-  avi: ['-c:v', 'mpeg4', '-q:v', '4', '-c:a', 'libmp3lame'], wmv: ['-c:v', 'wmv2', '-q:v', '4', '-c:a', 'wmav2'],
+  avi: ['-c:v', 'mpeg4', '-q:v', '4', '-c:a', 'libmp3lame'], wmv: [...EVEN, '-c:v', 'wmv2', '-q:v', '4', '-c:a', 'wmav2'],
   flv: ['-c:v', 'flv', '-q:v', '4', '-c:a', 'libmp3lame', '-ar', '44100'], mpg: ['-c:v', 'mpeg2video', '-q:v', '4', '-r', '30', '-c:a', 'mp2'],
   ogv: ['-c:v', 'libtheora', '-q:v', '7', '-c:a', 'libvorbis'],
   gif: ['-filter_complex', "fps=12,scale='min(480,iw)':-2:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse"],
