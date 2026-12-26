@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { describe, outputName, KINDS } from '../../converters/formats.js';
-import { rowsOf, objectToXml, videoArgs } from '../../converters/data.js';
+import { rowsOf, objectToXml, videoArgs, parseJson, typed } from '../../converters/data.js';
 
 const outs = name => describe(name).outputs.map(o => o.ext);
 
@@ -41,6 +41,11 @@ test('jpeg and jpg, tif and tiff are the same format', () => {
   assert.ok(!outs('a.tif').includes('tiff'));
 });
 
+test('m4v and mpeg files can become plain mp4 and mpg', () => {
+  assert.ok(outs('a.m4v').includes('mp4'));
+  assert.ok(outs('a.mpeg').includes('mpg'));
+});
+
 test('an unknown type can still be packed into an archive', () => {
   assert.equal(describe('thing.zzz').kind, 'other');
   assert.ok(outs('thing.zzz').includes('zip'));
@@ -67,7 +72,13 @@ test('objects become well formed XML, whatever the keys and values', () => {
   assert.match(xml, /<a_key>&lt;&amp;&gt;<\/a_key>/);
   assert.match(xml, /<_1st>true<\/_1st>/);
   assert.match(xml, /<list>1<\/list>\s*<list>2<\/list>/);
+  assert.match(objectToXml({ a: [[1, 2], [3]], b: [] }), /<a>\s*<item>1<\/item>\s*<item>2<\/item>\s*<\/a>\s*<a>\s*<item>3<\/item>\s*<\/a>\s*<b\/>/);
   assert.match(objectToXml([{ a: 1 }]), /<root>\s*<item>\s*<a>1<\/a>/);
+});
+
+test('values that a number would change stay as text', () => {
+  assert.deepEqual(parseJson('{"id":9007199254740993,"n":12,"x":1.5}'), { id: '9007199254740993', n: 12, x: 1.5 });
+  assert.deepEqual(typed({ zip: '02134', v: '1.10', n: '7', t: 'true', l: ['1', 'a'] }), { zip: '02134', v: '1.10', n: 7, t: true, l: [1, 'a'] });
 });
 
 test('video arguments give even sizes for h264 and drop the picture for audio', () => {

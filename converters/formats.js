@@ -2,7 +2,7 @@
 // `engine` names the converter in worker.js (or pdf.js, for PDF pages) that does it.
 const list = s => s.split(' ');
 const ALIAS = {
-  jpeg: 'jpg', jfif: 'jpg', jpe: 'jpg', tif: 'tiff', heif: 'heic', htm: 'html', markdown: 'md', text: 'txt', log: 'txt', yml: 'yaml', m4v: 'mp4', mpeg: 'mpg', aif: 'aiff',
+  jpeg: 'jpg', jfif: 'jpg', jpe: 'jpg', tif: 'tiff', heif: 'heic', htm: 'html', markdown: 'md', text: 'txt', log: 'txt', yml: 'yaml', aif: 'aiff',
   latex: 'tex', oga: 'ogg', tar_gz: 'tgz', tar_bz2: 'tbz2', tar_xz: 'txz', tar_zst: 'tzst', ndjson: 'jsonl', typst: 'typ',
 };
 const LABEL = { txt: 'txt (plain text)', tgz: 'tar.gz', tex: 'tex (LaTeX)', typ: 'typ (Typst)' };
@@ -21,7 +21,7 @@ export const KINDS = [
     outputs: [...via('media', VIDEO), ...via('media', AUDIO).map(o => ({ ...o, label: `${o.label} (sound only)` }))] },
   { id: 'audio', download: '35 MB', inputs: list('mp3 wav m4a ogg oga flac opus aac aif aiff wma ac3 amr caf au wv mka mp2'), outputs: via('media', AUDIO) },
   { id: 'subtitle', download: '35 MB', inputs: list('srt vtt ass ssa'), outputs: via('media', 'srt vtt ass') },
-  { id: 'pdf', download: '2 MB', inputs: ['pdf'],
+  { id: 'pdf', download: '2 MB (65 MB for docx)', inputs: ['pdf'],
     outputs: [...via('pdf', 'png jpg txt'), { ext: 'docx', engine: 'pdf', label: 'docx (text only)' }] },
   { id: 'document', download: '63 MB', inputs: list('docx odt epub md markdown html htm rtf txt text log rst tex latex org ipynb textile mediawiki opml fb2 typ typst'),
     outputs: [...via('document', 'docx'), { ext: 'pdf', engine: 'document', label: 'pdf (print dialog)' }, ...via('document', 'html md txt odt epub rtf pptx tex rst org typ ipynb')] },

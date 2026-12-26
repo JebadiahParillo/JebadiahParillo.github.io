@@ -3,6 +3,16 @@ const isObj = v => v !== null && typeof v === 'object';
 const cell = v => (isObj(v) && !(v instanceof Date) ? JSON.stringify(v) : v);
 const row = v => (isObj(v) && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, cell(x)])) : { value: cell(v) });
 
+// Turns text into a number or true/false only if it would print back the same: 02134, 1.10 and 20 digit ids stay text.
+export const number = s => (s !== '' && Number.isFinite(Number(s)) && String(Number(s)) === s ? Number(s) : s);
+export function typed(v) {
+  if (Array.isArray(v)) return v.map(typed);
+  if (isObj(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k.startsWith('@_') ? x : typed(x)]));
+  return v === 'true' ? true : v === 'false' ? false : typeof v === 'string' ? number(v) : v;
+}
+// Whole numbers too big for JavaScript become text instead of a nearby number.
+export const parseJson = text => JSON.parse(text, (k, v, ctx) => (typeof v === 'number' && ctx?.source && /^-?\d+$/.test(ctx.source) && !Number.isSafeInteger(v) ? ctx.source : v));
+
 // Any parsed data as table rows: a list is its rows, wrappers around a single list are unwrapped, one object is one row.
 export function rowsOf(data) {
   if (Array.isArray(data)) return data.map(row);
@@ -19,7 +29,7 @@ const tagName = k => { const t = k.replace(/[^\p{L}\p{N}_.-]/gu, '_'); return /^
 // Keys that start with @_ are attributes and #text is the element's own text, as fast-xml-parser reads them.
 export function objectToXml(data) {
   const node = (name, v, pad) => {
-    if (Array.isArray(v)) return v.map(x => node(name, x, pad)).join('');
+    if (Array.isArray(v)) return v.length ? v.map(x => node(name, Array.isArray(x) ? { item: x } : x, pad)).join('') : `${pad}<${tagName(name)}/>\n`;
     const tag = tagName(name);
     if (v === null || v === undefined || v === '') return `${pad}<${tag}/>\n`;
     if (!isObj(v)) return `${pad}<${tag}>${esc(v)}</${tag}>\n`;
@@ -27,7 +37,7 @@ export function objectToXml(data) {
     const kids = Object.entries(v).filter(([k]) => !k.startsWith('@_') && k !== '#text');
     const text = '#text' in v ? esc(v['#text']) : '';
     if (!kids.length) return text ? `${pad}<${tag}${attrs}>${text}</${tag}>\n` : `${pad}<${tag}${attrs}/>\n`;
-    return `${pad}<${tag}${attrs}>${text}\n${kids.map(([k, x]) => (Array.isArray(x) && !x.length ? '' : node(k, x, pad + '  '))).join('')}${pad}</${tag}>\n`;
+    return `${pad}<${tag}${attrs}>${text}\n${kids.map(([k, x]) => node(k, x, pad + '  ')).join('')}${pad}</${tag}>\n`;
   };
   const keys = isObj(data) && !Array.isArray(data) ? Object.keys(data) : [];
   const single = keys.length === 1 && !Array.isArray(data[keys[0]]) && !keys[0].startsWith('@_') && keys[0] !== '#text';

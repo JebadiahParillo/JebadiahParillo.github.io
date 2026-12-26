@@ -44,6 +44,9 @@ test('numbers print without floating point noise', () => {
   assert.equal(formatNumber(25.4), '25.4');
   assert.equal(formatNumber(1e21), '1e+21');
   assert.equal(formatNumber(0), '0');
+  assert.equal(formatNumber(convertUnit(1, 'tib', 'byte', 'data')), '1099511627776');
+  assert.equal(formatNumber(convertUnit(491.67, 'r', 'c', 'temperature')), '0');
+  assert.equal(formatNumber(1e-12), '1e-12');
   assert.equal(formatNumber(Infinity), '–');
   assert.equal(formatNumber(NaN), '–');
 });

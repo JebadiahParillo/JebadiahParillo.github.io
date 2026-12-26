@@ -61,10 +61,13 @@ export function convertUnit(value, from, to, category) {
   const a = units.find(x => x.id === from), b = units.find(x => x.id === to);
   if (a === b) return value;
   const base = a.to ? a.to(value) : value * a.factor;
-  return b.from ? b.from(base) : base / b.factor;
+  const out = b.from ? b.from(base) : base / b.factor;
+  // Subtracting 273.15 leaves dust where the answer is zero.
+  return category === 'temperature' && Math.abs(out) < 1e-9 ? 0 : out;
 }
 
-// Ten significant digits hides floating point noise and keeps every real one.
+// Whole numbers print in full; the rest get ten significant digits, which hides floating point noise.
 export function formatNumber(n) {
+  if (Number.isSafeInteger(n)) return String(n);
   return Number.isFinite(n) ? String(Number(n.toPrecision(10))) : '–';
 }

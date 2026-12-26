@@ -1,7 +1,7 @@
 // Runs the conversions off the page's thread. Every engine is WebAssembly or plain JavaScript,
 // loaded the first time it is needed from a pinned version, so files never leave the browser.
 import { describe, outputName } from './formats.js';
-import { rowsOf, objectToXml, videoArgs } from './data.js';
+import { rowsOf, objectToXml, videoArgs, parseJson, typed, number } from './data.js';
 
 const NPM = 'https://cdn.jsdelivr.net/npm';
 const LIB = {
@@ -24,12 +24,12 @@ const progress = (stage, value) => postMessage({ id: job, progress: { stage, val
 const once = make => { let p; return () => (p ??= make().catch(e => { p = undefined; throw e; })); };
 
 async function download(url) {
-  const res = await fetch(url);
+  const res = await fetch(url).catch(() => { throw new Error('The converter could not be downloaded. Check the connection and try again.'); });
   if (!res.ok) throw new Error(`Could not download the converter (${res.status}).`);
   const total = +res.headers.get('content-length') || 0, parts = [];
   let got = 0;
   for (const reader = res.body.getReader(); ;) {
-    const { done, value } = await reader.read();
+    const { done, value } = await reader.read().catch(() => { throw new Error('The converter did not finish downloading. Check the connection and try again.'); });
     if (done) break;
     parts.push(value); got += value.length;
     if (total) progress('loading converter', Math.min(got / total, 1));
@@ -63,8 +63,8 @@ async function image(file, from, to) {
     if (to === 'ico' && (img.width > 256 || img.height > 256)) img.resize(256, 256);
     if (to === 'jpg') img.quality = 90;
   };
-  let out;
-  const keep = bytes => { out = bytes.slice(); };
+  const out = []; let note;
+  const keep = bytes => { out.push({ data: bytes.slice() }); };
   M.ImageMagick.readCollection(data, settings, all => {
     const many = all.length > 1 && ((ANIMATED.includes(from) && ANIMATED.includes(to)) || (['gif', 'webp', 'tiff'].includes(from) && PAGED.includes(to)));
     if (many) {
@@ -72,10 +72,16 @@ async function image(file, from, to) {
       all.forEach(prep); all.write(target, keep);
     } else {
       const img = from === 'ico' || from === 'cur' ? [...all].sort((a, b) => b.width - a.width)[0] : all[0];
+      if (from === 'tiff' && all.length > 1) {
+        const width = String(all.length).length;
+        all.forEach((page, i) => { prep(page); page.write(target, keep); out[i].name = outputName(file.name, to).replace(/(\.[^.]+)$/, `-${String(i + 1).padStart(width, '0')}$1`); });
+        return;
+      }
+      if (ANIMATED.includes(from) && all.length > 1) note = `Only the first frame of ${all.length} was kept.`;
       prep(img); img.write(target, keep);
     }
   });
-  return [{ data: out }];
+  return { files: out, note };
 }
 
 /* ---------- audio, video, subtitles ---------- */
@@ -84,6 +90,8 @@ const ffmpeg = once(async () => {
   return create({ wasmBinary: await download(LIB.ffmpegWasm) });
 });
 async function media(file, from, to) {
+  // ffmpeg only takes subtitles in UTF-8.
+  if (describe(file.name).kind === 'subtitle') file = new File([await textOf(file)], file.name);
   const ff = await ffmpeg(), dir = '/in', input = `${dir}/file.${from}`, output = `/out.${to}`;
   let log = [];
   ff.setLogger(({ message }) => log.push(message));
@@ -96,15 +104,19 @@ async function media(file, from, to) {
     run('-i', input);
     const about = log.join('\n'); log = [];
     if (!/Stream #/.test(about)) throw new Error('This file could not be read as audio or video.');
-    const sound = /Stream #.*Audio:/.test(about);
-    if (!/Stream #.*Video:/.test(about) && videoArgs(to).includes('-c:v')) throw new Error('This file has no picture to convert.');
+    const tracks = (about.match(/Stream #.*Audio:/g) || []).length, sound = tracks > 0, picture = videoArgs(to).includes('-c:v'), every = ['mp4', 'mov', 'mkv'].includes(to);
+    const notes = [];
+    if (tracks > 1 && !every && to !== 'gif') notes.push(`Only one of ${tracks} sound tracks was kept.`);
+    if (picture && /Stream #.*Subtitle:/.test(about)) notes.push('Subtitles were left out.');
+    if (!/Stream #.*Video:/.test(about) && picture) throw new Error('This file has no picture to convert.');
     if (videoArgs(to).includes('-vn') && !sound) throw new Error('This video has no sound.');
     // H.264 and AAC only need a new container: seconds instead of minutes, and no quality lost.
-    const same = ['mp4', 'mov', 'mkv'].includes(to) && /Video: h264.*yuv420p[,(]/.test(about) && (!sound || /Audio: aac/.test(about));
-    let code = same ? run('-i', input, '-map', '0:v:0', '-map', '0:a:0?', '-c', 'copy', ...(to === 'mp4' ? ['-movflags', '+faststart'] : []), output) : 1;
-    if (code !== 0) { log = []; code = run('-i', input, ...videoArgs(to), output); }
+    const maps = every ? ['-map', '0:v:0', '-map', '0:a?'] : [];
+    const same = every && /Video: h264.*yuv420p[,(]/.test(about) && (about.match(/Audio: aac/g) || []).length === tracks;
+    let code = same ? run('-i', input, ...maps, '-c', 'copy', ...(to === 'mp4' ? ['-movflags', '+faststart'] : []), output) : 1;
+    if (code !== 0) { log = []; code = run('-i', input, ...maps, ...videoArgs(to), output); }
     if (code !== 0) throw new Error(`The conversion failed: ${log.filter(l => /error|invalid|unsupported|not /i.test(l)).pop() || `code ${code}`}`);
-    return [{ data: ff.FS.readFile(output) }];
+    return { files: [{ data: ff.FS.readFile(output) }], note: notes.join(' ') || undefined };
   } finally {
     ff.FS.unmount(dir); ff.FS.rmdir(dir);
     try { ff.FS.unlink(output); } catch { /* it was never written */ }
@@ -122,7 +134,7 @@ async function document(file, from, to) {
   const P = await pandoc(), input = `input.${from}`, output = to === 'pdf' ? 'print.html' : `output.${to}`;
   progress('converting');
   const options = {
-    from: READER[from] || from, to: WRITER[to] || to, standalone: true, 'input-files': [input], 'output-file': output, variables: { pagetitle: outputName(file.name, '').replace(/\.$/, '') },
+    from: READER[from] || from, to: WRITER[to] || to, standalone: true, 'input-files': [input], 'output-file': output, variables: { pagetitle: htmlEsc(outputName(file.name, '').replace(/\.$/, '')) },
   };
   if (options.to === 'html') options['embed-resources'] = true;
   if (['md', 'tex', 'rst', 'org', 'typ'].includes(to)) options['extract-media'] = 'media';
@@ -143,14 +155,16 @@ const plain = v => JSON.parse(JSON.stringify(v));
 const noNulls = v => (Array.isArray(v) ? v.filter(x => x !== null).map(noNulls)
   : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== null).map(([k, x]) => [k, noNulls(x)])) : v);
 
+const parseLine = l => parseJson(l);
+const hasNull = v => v === null || (typeof v === 'object' && Object.values(v).some(hasNull));
 async function parseData(text, from) {
-  if (from === 'json') return JSON.parse(text);
-  if (from === 'jsonl') return text.split('\n').filter(l => l.trim()).map(l => JSON.parse(l));
+  if (from === 'json') return parseJson(text);
+  if (from === 'jsonl') return text.split('\n').filter(l => l.trim()).map(parseLine);
   if (from === 'toml') return plain((await import(LIB.toml)).parse(text));
   if (from === 'yaml') { const docs = (await import(LIB.yaml)).loadAll(text); return plain(docs.length === 1 ? docs[0] : docs); }
   const { XMLParser, XMLValidator } = await import(LIB.xml), ok = XMLValidator.validate(text);
   if (ok !== true) throw new Error(`Not valid XML, line ${ok.err.line}: ${ok.err.msg}`);
-  const data = new XMLParser({ ignoreAttributes: false }).parse(text);
+  const data = typed(new XMLParser({ ignoreAttributes: false, parseTagValue: false }).parse(text));
   delete data['?xml'];
   return data;
 }
@@ -162,7 +176,8 @@ async function printData(data, to) {
 }
 async function sheet(file, from, to) {
   const isData = ['json', 'jsonl', 'yaml', 'toml', 'xml'].includes(from), wantsData = ['json', 'yaml', 'toml', 'xml'].includes(to);
-  if (isData && wantsData) return [{ data: await printData(await parseData(await textOf(file), from), to) }];
+  const written = async data => ({ files: [{ data: await printData(data, to) }], note: to === 'toml' && hasNull(data) ? 'TOML has no empty values, so those were left out.' : undefined });
+  if (isData && wantsData) return written(await parseData(await textOf(file), from));
   const X = await sheetjs();
   let book;
   if (isData) {
@@ -171,14 +186,15 @@ async function sheet(file, from, to) {
   } else if (from === 'csv' || from === 'tsv') {
     // Read as text, then make numbers only of what survives it: 007 and 1-2 stay as typed.
     book = X.read(await textOf(file), { type: 'string', raw: true, ...(from === 'tsv' ? { FS: '\t' } : {}) });
-    for (const c of Object.values(book.Sheets[book.SheetNames[0]])) if (c?.t === 's' && c.v !== '' && String(Number(c.v)) === c.v && Number.isFinite(Number(c.v))) { c.t = 'n'; c.v = Number(c.v); delete c.w; }
+    for (const c of Object.values(book.Sheets[book.SheetNames[0]])) if (c?.t === 's' && typeof number(c.v) === 'number') { c.t = 'n'; c.v = number(c.v); delete c.w; }
   } else book = X.read(await bytesOf(file), { cellDates: true, dense: false });
 
   if (wantsData) {
     const all = book.SheetNames.map(n => [n, plain(X.utils.sheet_to_json(book.Sheets[n], { defval: null, UTC: true }))]);
-    return [{ data: await printData(all.length === 1 ? all[0][1] : Object.fromEntries(all), to) }];
+    return written(all.length === 1 ? all[0][1] : Object.fromEntries(all));
   }
-  const safe = n => n.replace(/[\\/:*?"<>|]/g, '_');
+  const used = new Set();
+  const safe = n => { const base = n.replace(/[\\/:*?"<>|]/g, '_'); let name = base; for (let i = 2; used.has(name.toLowerCase()); i++) name = `${base} (${i})`; used.add(name.toLowerCase()); return name; };
   if (['csv', 'tsv', 'html'].includes(to)) {
     const print = ws => (to === 'html' ? X.utils.sheet_to_html(ws) : X.utils.sheet_to_csv(ws, { FS: to === 'tsv' ? '\t' : ',' }));
     if (book.SheetNames.length === 1) return [{ data: print(book.Sheets[book.SheetNames[0]]) }];
@@ -251,6 +267,7 @@ onmessage = async ({ data: m }) => {
     files.forEach(f => { f.name ??= outputName(file.name, to); });
     postMessage({ id: m.id, name, note: res.note, data: single ? files[0].data : await zip(files) });
   } catch (e) {
-    postMessage({ id: m.id, error: e?.message || String(e) });
+    // A crashed engine can't be reused, so the page starts a new worker.
+    postMessage({ id: m.id, error: e?.message || String(e), crashed: e instanceof WebAssembly.RuntimeError || e instanceof RangeError || /out of memory|aborted/i.test(e?.message) });
   }
 };
