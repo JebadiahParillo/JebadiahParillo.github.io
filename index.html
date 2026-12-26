@@ -204,7 +204,7 @@
       cacheSet(key, d); return d;
     }
     function statusOf(p, gh) {
-      if (!gh) return { label: p.status || 'Idea', led: /dev|progress/i.test(p.status) ? LED.petrol : LED.off, cls: 'text-ink-300', note: 'repo not created yet' };
+      if (!gh) return { label: p.status || 'Idea', led: /dev|progress/i.test(p.status) ? LED.petrol : LED.off, cls: 'text-ink-300', note: 'no public repo' };
       const days = (Date.now() - new Date(gh.pushed)) / 864e5, note = `last commit ${ago(gh.pushed)}`;
       if (gh.archived) return { label: 'Archived', led: LED.dim, cls: 'text-ink-500', note };
       if (gh.release) return { label: `Released ${gh.release}`, led: LED.live, cls: 'text-led-green', note };
@@ -242,14 +242,14 @@
       const feats = (S.featured || []).map(F => ({ F, p: S.projects.find(x => x.name === F.project) })).filter(x => x.p);
       if (!feats.length) { $('#featured').hidden = true; $$('a[href="#featured"]').forEach(a => a.hidden = true); return; }
       const btn = 'px-5 py-2.5 rounded', solid = `${btn} bg-petrol text-panel-900 font-semibold hover:bg-petrol-soft`, outline = `${btn} border border-panel-500 hover:border-petrol hover:text-petrol`;
-      const statusCls = 'feat-status font-mono text-[11px] uppercase tracking-wider flex items-center gap-2 hover:underline';
+      const statusCls = 'feat-status font-mono text-[11px] uppercase tracking-wider flex items-center gap-2 [&[href]]:hover:underline';
       $('#featList').innerHTML = feats.map(({ F, p }) => {
-        const link = p.demo || repoUrl(p);
+        const hasSource = F.sourceLink !== false, link = p.demo || (hasSource && repoUrl(p)), box = link ? 'a' : 'div';
         return `
       <article>
         <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div class="font-mono text-[11px] text-ink-500 uppercase tracking-wider">${p.tags.join(' · ')}</div>
-          <a class="${statusCls} text-ink-500" href="${repoUrl(p)}" target="_blank" rel="noopener" title="Status from GitHub"><span class="led border border-ink-500"></span>checking…</a>
+          <a class="${statusCls} text-ink-500" ${hasSource ? `href="${repoUrl(p)}" target="_blank" rel="noopener"` : ''} title="Status from GitHub"><span class="led border border-ink-500"></span>checking…</a>
         </div>
         <div class="grid lg:grid-cols-5 gap-8 items-start">
           <div class="lg:col-span-2">
@@ -258,16 +258,16 @@
             <p class="text-ink-300 mt-4 leading-relaxed text-sm">${F.pitch}</p>
             <div class="mt-6 flex flex-wrap gap-3 font-mono text-sm">
               ${p.demo ? `<a href="${p.demo}" target="_blank" rel="noopener" class="${solid}">try it live ↗</a>` : ''}
-              <a href="${repoUrl(p)}" target="_blank" rel="noopener" class="${p.demo ? outline : solid}">source on github ↗</a>
+              ${hasSource ? `<a href="${repoUrl(p)}" target="_blank" rel="noopener" class="${p.demo ? outline : solid}">source on github ↗</a>` : ''}
             </div>
           </div>
           <div class="lg:col-span-3">
-            <a href="${link}" target="_blank" rel="noopener" class="block rounded-lg border border-panel-600 bg-panel-800 overflow-hidden hover:border-petrol/60 transition">
-              <div class="flex items-center gap-1.5 px-3 py-2 border-b border-panel-600" aria-hidden="true"><span class="led bg-panel-500"></span><span class="led bg-panel-500"></span><span class="led bg-panel-500"></span><span class="ml-3 font-mono text-[11px] text-ink-500 truncate">${link.replace('https://', '')}</span></div>
+            <${box} ${link ? `href="${link}" target="_blank" rel="noopener"` : ''} class="block rounded-lg border border-panel-600 bg-panel-800 overflow-hidden ${link ? 'hover:border-petrol/60 ' : ''}transition">
+              <div class="flex items-center gap-1.5 px-3 py-2 border-b border-panel-600" aria-hidden="true"><span class="led bg-panel-500"></span><span class="led bg-panel-500"></span><span class="led bg-panel-500"></span><span class="ml-3 font-mono text-[11px] text-ink-500 truncate">${link ? link.replace('https://', '') : p.name}</span></div>
               <img class="feat-shot w-full aspect-[16/10] object-cover object-top" width="1280" height="800" src="${F.images[0].src}" alt="${F.images[0].alt}" />
-            </a>
+            </${box}>
             ${F.images.length < 2 ? '' : `<div class="feat-thumbs mt-3 flex gap-3">${F.images.map((im, i) =>
-              `<button class="chip w-28 rounded border border-panel-500 overflow-hidden" aria-label="Show ${p.name} picture ${i + 1}" aria-pressed="${i === 0}"><img src="${im.src}" alt="" class="w-full aspect-[16/10] object-cover object-top" loading="lazy" /></button>`).join('')}</div>`}
+              `<button class="chip w-28 min-w-0 rounded border border-panel-500 overflow-hidden" aria-label="Show ${p.name} picture ${i + 1}" aria-pressed="${i === 0}"><img src="${im.src}" alt="" class="w-full aspect-[16/10] object-cover object-top" loading="lazy" /></button>`).join('')}</div>`}
           </div>
         </div>
         <ul class="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">${F.points.map(([t, d]) => `<li class="rounded-lg border border-panel-600 bg-panel-800 p-4"><div class="font-mono text-xs text-petrol uppercase tracking-wider">${t}</div><div class="text-ink-300 mt-2 leading-relaxed">${d}</div></li>`).join('')}</ul>

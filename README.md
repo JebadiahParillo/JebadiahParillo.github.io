@@ -27,7 +27,7 @@ Plain HTML, Tailwind (CDN), and vanilla JavaScript. No build step.
 
 ## Featured projects
 
-`featured` in `content.js` is a list. Each entry gets a large card right under the intro, in list order: a headline, a pitch, four points and pictures from `img/`. Its `project` must match a project's `name`; the repo link, tags, live status and "try it live" button come from that project. A project with a `demo` link also shows "try it ↗" on its card.
+`featured` in `content.js` is a list. Each entry gets a large card right under the intro, in list order: a headline, a pitch, four points and pictures from `img/`. Its `project` must match a project's `name`; the repo link, tags, live status and "try it live" button come from that project. Set `sourceLink: false` on an entry to leave out the "source on github" button (closed-source projects). A project with a `demo` link also shows "try it ↗" on its card.
 
 ## Project statuses
 
@@ -40,9 +40,9 @@ Each entry in `projects` (in `content.js`) has a `repo` (`owner/name`). The page
 | In progress | last push 31–90 days ago |
 | Paused | no push for over 90 days |
 | Archived | the repo is archived |
-| *(the project's `status`)* | no public repo with that name yet |
+| *(the project's `status`)* | no public repo with that name |
 
-To bring an idea to life on the site, create a **public** repo with the name in its `repo` field. Private repos read as "not created yet."
+To bring an idea to life on the site, create a **public** repo with the name in its `repo` field. Private repos read as "no public repo."
 
 ## Preview locally
 
