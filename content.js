@@ -63,22 +63,24 @@ window.SITE = {
     degree: 'B.S. Electrical & Computer Engineering',
     detail: 'Concentration in Electronics · Minor in Mathematics',
   },
-  // The featured projects shown right under the intro, in this order. `project`
+  // The featured projects shown at the top of the projects section, in this order,
+  // as large cards in place of their tiles. `project`
   // must match a project's `name` below; its repo, demo link and tags come from there.
+  // `sourceLink: false` leaves out the "source on github" button, for closed-source projects.
   featured: [{
     project: 'Smart Home Planner',
-    headline: 'Plan a smart home room by room, and get a parts list that works together.',
+    headline: 'Plan a smart home room by room, and get a shopping list that works together.',
     pitch:
-      'Pick your phone ecosystem, choose rooms and what you want each one to do, and the planner works out a compatible shopping list: hubs, lights, plugs, sensors, locks and cameras. It flags anything that needs wiring or a licensed electrician, offers renter-friendly swaps, and shows every device on a floor plan of your home.',
+      'Pick your rooms, what you want each one to do, and the app you use: Apple Home, Google Home, Alexa, SmartThings or Home Assistant. The planner matches devices and hubs, flags anything that needs wiring or may need a licensed electrician, and shows every device on a floor plan of your home. Prices are examples for now.',
     points: [
-      ['Guided wizard', 'Four steps or a one-click starter kit. No account, no email, and your plan saves on your device.'],
-      ['Compatibility engine', 'A tested TypeScript engine checks every device against the hub and ecosystem you chose.'],
-      ['Floor plan view', 'Drag devices around your rooms and see camera views and hub links at a glance.'],
-      ['Setup guide', 'Hub steps, device steps and a checklist for each room, ready to copy or print.'],
+      ['Start from a sample', 'Four guided steps, or open one of four sample homes and change what you like. No account, and your plan saves on your device.'],
+      ['Compatibility engine', 'A tested TypeScript engine matches every device to your app and hubs by wireless standard, and compares fewer hubs with the lowest price.'],
+      ['Floor plan view', 'Drag devices around your rooms and see camera views, motion zones and hub links at a glance.'],
+      ['Buy and set up', 'Split the list into now and later, follow setup steps for each device, and print, share or export the plan. In English and Spanish.'],
     ],
     images: [
-      { src: 'img/smart-home-planner-floorplan.jpg', alt: 'Smart Home Planner floor plan view with lights, plugs, sensors and cameras placed in each room' },
-      { src: 'img/smart-home-planner-plan.jpg', alt: 'Smart Home Planner plan page with a one-time cost and warnings for devices that need wiring' },
+      { src: 'img/smart-home-planner-home.jpg', alt: 'Smart Home Planner start page: the words Plan a smart home where everything works together, beside a small floor plan with device labels floating around it' },
+      { src: 'img/smart-home-planner-floorplan.jpg', alt: 'Smart Home Planner floor plan of an example home, with lights, plugs, sensors, cameras and hubs placed in three rooms' },
     ],
   }, {
     project: 'OpenPedal',
@@ -95,6 +97,38 @@ window.SITE = {
       { src: 'img/openpedal-configurator.jpg', alt: 'OpenPedal Configurator with a Teams calls profile: tap, long press and double press each send a keyboard shortcut' },
       { src: 'img/openpedal-holder.jpg', alt: 'Exploded 3D render of the OpenPedal holder: end cap, controller board on its battery, and the threaded round body' },
     ],
+  }, {
+    project: 'PLC diff',
+    sourceLink: false,
+    headline: 'See what changed in a PLC program, right in the pull request.',
+    pitch:
+      'PLC projects often live in shared folders with version numbers in the file name, and Git shows them as walls of XML. PLC diff reads the exported program and writes a short, readable list of what really changed, so a teammate can review it before it goes to a machine. The first working version reads PLCopen XML with Structured Text; Siemens TIA Portal and Rockwell exports come next.',
+    points: [
+      ['Readable changes', 'Names each changed block, network, variable and tag, with the old and new value side by side.'],
+      ['Less noise', 'Compares the program, not the file, so reordering and timestamps don\'t show up as changes.'],
+      ['In your Git host', 'Runs in GitHub Actions and keeps one comment on the pull request up to date. GitLab is planned.'],
+      ['Read only', 'It works from exported files, never connects to a PLC, and your code stays in your own repo and CI.'],
+    ],
+    images: [
+      { src: 'img/plc-diff-comment.jpg', alt: 'PLC diff output for a sample conveyor program: five changes, including a speed setting, a line of Structured Text and an input address' },
+    ],
+  }, {
+    project: 'Rage Room',
+    sourceLink: false,
+    headline: 'Fill a padded white room with things, then smash them.',
+    pitch:
+      'A Windows game built in Godot. Furnish the room with up to six things, pick a bat, a sledgehammer or a crowbar, and break each one where you hit it. Type "giant rusty fridge" and you get one. It is in development and being playtested, with a Steam release as the goal.',
+    points: [
+      ['Breaks where you hit', 'The game cuts every 3D model into pieces by itself, so a swing knocks loose the part it lands on.'],
+      ['Type what you want', '192 objects made by the project\'s own scripts, in any size from tiny to colossal, 13 colors, and wood, metal, glass, gold or rust.'],
+      ['Bring your own', 'Drop a GLB model on the window and it joins the list, ready to place and smash.'],
+      ['Your room is kept', 'Points, layout and damage are saved, and one key puts everything back together.'],
+    ],
+    images: [
+      { src: 'img/rage-room-before.jpg', alt: 'Rage Room: a padded white room with a television, rusty fridge, arcade machine, gold toilet, vase and red piano, seen by a player holding a bat' },
+      { src: 'img/rage-room-after.jpg', alt: 'The same room after a few swings of a sledgehammer, with the television, toilet and vase in pieces on the floor' },
+      { src: 'img/rage-room-build.jpg', alt: 'Rage Room build list, with a box for typing what you want and a list of objects' },
+    ],
   }],
   // Each project's status comes live from its GitHub repo (see index.html).
   // `repo` is owner/name. Until that repo exists (or while it's private), the card
@@ -105,7 +139,7 @@ window.SITE = {
       name: 'Smart Home Planner', repo: 'JebadiahParillo/SmartHomePlanner', status: 'In development',
       demo: 'https://jebadiahparillo.github.io/SmartHomePlanner/',
       tags: ['TypeScript', 'React', 'Smart home'],
-      blurb: 'Plan each room in a guided wizard and it works out a compatible parts list, flags anything that needs an electrician, and shows every device on a floor plan. Try it in your browser with example prices; the MVP (verified catalog and real prices) is in progress.',
+      blurb: 'Plan each room in a guided wizard, or start from a sample home, and get a shopping list of devices matched to your smart-home app, a floor plan and setup steps. It has a new look and works in your browser with example prices; checking the catalog and real prices is still in progress.',
     },
     {
       name: 'Personal website', repo: 'JebadiahParillo/JebadiahParillo.github.io', status: 'Live',
@@ -154,9 +188,19 @@ window.SITE = {
       blurb: 'An open-source (MIT) HMI designer that builds native operator apps for any OS and talks to any PLC, with no vendor-locked panel hardware. The MVP pitch, Modbus TCP first, has been rebuilt as \'the HMI a tech can own\' and is waiting for its build cycle.',
     },
     {
-      name: 'PLC diff', repo: 'JebadiahParillo/plc-diff', status: 'Planning',
+      name: 'PLC diff', repo: 'JebadiahParillo/plc-diff', status: 'In development',
       tags: ['PLC', 'Git', 'Code review'],
-      blurb: 'Readable diffs and pull-request review for PLC programs, in the Git host a team already uses, plus recovery of lost projects into Git. It came out of my research into what controls engineers keep asking for; the brief and architecture are done, and setting up the repo for the first build is next.',
+      blurb: 'Readable diffs and pull-request review for PLC programs, in the Git host a team already uses. It came out of my research into what controls engineers keep asking for. The first version works end to end on PLCopen XML; Siemens and Rockwell exports are next, and recovering lost projects into Git comes later.',
+    },
+    {
+      name: 'Rage Room', repo: 'JebadiahParillo/rage-room', status: 'In development',
+      tags: ['Godot 4', 'GDScript', 'Windows game'],
+      blurb: 'A Windows game where you fill a padded white room with things and smash them. Any 3D model breaks where you hit it, and you can type what you want to break. Building, three weapons and saving work; typing for objects is being playtested.',
+    },
+    {
+      name: 'Echo tunes', repo: 'JebadiahParillo/voice-assistant', status: 'Setting up',
+      tags: ['Alexa skill', 'Docker', 'Self-hosted'],
+      blurb: 'YouTube Music by voice on an Amazon Echo, which Alexa doesn\'t support by itself. It runs the open-source <a class="text-petrol hover:underline" href="https://github.com/denzilrdz/echo-tunes" target="_blank" rel="noopener">echo-tunes</a> skill privately on my home server. The setup is written; putting it on the server and trying it on the Echo is next. After that, a voice assistant that needs less of Amazon.',
     },
     {
       name: 'Wiring schematic CAD', repo: 'JebadiahParillo/wiring-schematic-cad', status: 'Idea',
