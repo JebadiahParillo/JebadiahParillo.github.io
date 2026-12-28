@@ -11,6 +11,8 @@ Plain HTML, Tailwind (CDN), and vanilla JavaScript. No build step.
 | `index.html` | The page layout, colors, and interactions |
 | `content.js` | All text: summary, skills, experience, projects, links. Edit this to update the site |
 | `img/` | Pictures for the featured projects |
+| `converters.html`, `converters/` | The converters tab: file and unit conversion |
+| `tests/converters/` | Its tests |
 | `resume.pdf` | Your résumé (add it yourself; use a copy without street address or phone) |
 | `.nojekyll` | Tells GitHub Pages to serve files as-is |
 
@@ -43,6 +45,15 @@ Each entry in `projects` (in `content.js`) has a `repo` (`owner/name`). The page
 | *(the project's `status`)* | no public repo with that name |
 
 To bring an idea to life on the site, create a **public** repo with the name in its `repo` field. Private repos read as "no public repo."
+
+## Converters
+
+Files are converted in the visitor's browser and never uploaded. `converters/formats.js` lists what turns into what, `converters/units.js` holds the units, and `converters/worker.js` runs the converters, which load from CDNs at pinned versions on first use. It needs a web server: opening `converters.html` as a file won't work.
+
+```bash
+node --test tests/converters/*.test.mjs                                  # quick
+npm install --no-save playwright && node tests/converters/e2e.mjs   # real conversions in a browser
+```
 
 ## Preview locally
 
