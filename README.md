@@ -29,7 +29,7 @@ Plain HTML, Tailwind (CDN), and vanilla JavaScript. No build step.
 
 ## Featured projects
 
-`featured` in `content.js` is a list. Each entry gets a large card at the top of the projects section, in list order, in place of its small tile: a headline, a pitch, four points and pictures from `img/`. Its `project` must match a project's `name`; the repo link, tags, live status and "try it live" button come from that project. Set `sourceLink: false` on an entry to leave out the "source on github" button (closed-source projects). A tile whose project has a `demo` link shows "try it ↗".
+`featured` in `content.js` is a list. Each entry gets a large card at the top of the projects section, in list order, in place of its small tile: a headline, a pitch, four points and pictures from `img/`. Its `project` must match a project's `name`; the repo link, tags, live status and "try it live" button come from that project. Set `sourceLink: false` on an entry to leave out the "source on github" button (closed-source projects). Set `group` on a project to list its tile under that heading, below the others. A tile whose project has a `demo` link shows "try it ↗".
 
 ## Project statuses
 

@@ -132,6 +132,7 @@ window.SITE = {
   // Each project's status comes live from its GitHub repo (see index.html).
   // `repo` is owner/name. Until that repo exists (or while it's private), the card
   // shows `status` instead. Create a public repo with that name and the card goes live.
+  // `group` (optional) puts the tile under its own heading, below the other tiles.
   // `demo` (optional) is a link to try the project; the card shows a "try it" link.
   projects: [
     {
@@ -157,6 +158,7 @@ window.SITE = {
     },
     {
       name: 'Encoder readout', repo: 'JebadiahParillo/EncoderReadout', status: 'In design',
+      group: 'Work project ideas',
       tags: ['ESP32', 'Ethernet', 'Siemens S7'],
       blurb: 'A small ESP32 box that sits on a hoist PLC\'s network and shows the live encoder count and target on a 16x2 LCD, so the operator can see both at a glance. Spec and parts list are done; ordering parts for the first build is next.',
     },
@@ -169,15 +171,17 @@ window.SITE = {
     {
       name: 'Multi-numpad mapper', repo: 'JebadiahParillo/multi-numpad-mapper', status: 'In development',
       tags: ['USB HID', 'Raw Input', 'Windows'],
-      blurb: 'Turns several USB numpads into independent macro pads, each with its own key mappings.',
+      blurb: 'Turns several USB numpads into independent macro pads, each with its own key mappings. It will be set up from the same Windows app as OpenPedal, my foot pedal.',
     },
     {
       name: 'Wireless HTR foot pedal', repo: 'JebadiahParillo/wireless-htr-pedal', status: 'Idea',
+      group: 'Work project ideas',
       tags: ['Functional safety', 'Wireless', 'Hold-to-run'],
       blurb: 'A safety-rated, wireless hold-to-run foot pedal for machine and stage motion control.',
     },
     {
       name: 'Hoist collision vision', repo: 'JebadiahParillo/hoist-collision-vision', status: 'Idea',
+      group: 'Work project ideas',
       tags: ['OpenCV', 'Encoders', 'Stage automation'],
       blurb: 'Camera-based object detection for theatrical hoists. Combines vision with encoder data to send a stop signal before a load hits a set piece or a person.',
     },
@@ -214,7 +218,12 @@ window.SITE = {
     {
       name: 'Home server', repo: 'JebadiahParillo/home-server', status: 'Running',
       tags: ['Linux', 'Self-hosted', 'Home Assistant'],
-      blurb: 'An old laptop turned into a self-hosted home server: private photo storage, a password manager, ad blocking and uptime alerts, reached remotely over a private VPN. Running day to day; a Home Assistant system built from spare devices is planned next.',
+      blurb: 'An old laptop turned into a self-hosted home server: private photo storage, a password manager, ad blocking and uptime alerts, reached remotely over a private VPN. Running day to day; a Home Assistant server on its own device is planned next.',
+    },
+    {
+      name: 'Home Assistant server', repo: 'JebadiahParillo/ha-server', status: 'Planned',
+      tags: ['Home Assistant', 'Docker', 'postmarketOS'],
+      blurb: 'Turning an old OnePlus 6T phone into an always-on Home Assistant server, with Linux and Docker in place of Android. The plan is to run the house from it, with old tablets as control panels. The brief is written; setting up the phone is next.',
     },
     {
       name: 'PC power remote', repo: 'JebadiahParillo/PC-Remote', status: 'Working',
