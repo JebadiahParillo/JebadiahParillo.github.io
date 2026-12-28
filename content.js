@@ -117,7 +117,7 @@ window.SITE = {
     sourceLink: false,
     headline: 'Fill a padded white room with things, then smash them.',
     pitch:
-      'A Windows game built in Godot. Furnish the room with up to six things, pick a bat, a sledgehammer or a crowbar, and break each one where you hit it. Type "giant rusty fridge" and you get one. It is in development and being playtested, with a Steam release as the goal.',
+      'A Windows game built in Godot. Furnish the room with up to six things, pick a bat, a sledgehammer or a crowbar, and break each one where you hit it, to your own music. Type "giant rusty fridge" and you get one. It is in development and being playtested, with a Steam release as the goal.',
     points: [
       ['Breaks where you hit', 'The game cuts every 3D model into pieces by itself, so a swing knocks loose the part it lands on.'],
       ['Type what you want', '192 objects made by the project\'s own scripts, in any size from tiny to colossal, 13 colors, and wood, metal, glass, gold or rust.'],
@@ -149,12 +149,12 @@ window.SITE = {
     {
       name: 'AI coding workflow', repo: 'JebadiahParillo/ai-workflow', status: 'Active',
       tags: ['Claude Code', 'Agent skills', 'Shape Up'],
-      blurb: 'My evolving workflow for building software with Claude Code: reusable skills for planning, test-first builds and reviews, with work sized in scopes, planned by priority and usage, and some scopes built by a local model.',
+      blurb: 'My evolving workflow for building software with Claude Code: reusable skills for planning, test-first builds and reviews, with work sized in scopes and planned by priority and usage. Version 5 runs a whole feature, bug fix or new project from one request, stopping only where a person needs to decide.',
     },
     {
-      name: 'OpenPedal', repo: 'JebadiahParillo/OpenPedal', status: 'In development',
+      name: 'OpenPedal', repo: 'JebadiahParillo/OpenPedal', status: 'Released',
       tags: ['nRF52840', 'BLE HID', 'Qt 6 / QML'],
-      blurb: 'DIY wireless foot pedal on a Nordic nRF board that pairs with Windows as a Bluetooth keyboard, with a Configurator app to remap each button. Working on the bench; the v1.0.0 release is drafted, with build docs for others.',
+      blurb: 'DIY wireless foot pedal on a Nordic nRF board that pairs with Windows as a Bluetooth keyboard, with a Configurator app to set what each press does. Version 1.0.0 is out, with an installer, firmware, printable parts and build docs. Testing on battery power is next.',
     },
     {
       name: 'Encoder readout', repo: 'JebadiahParillo/EncoderReadout', status: 'In design',
@@ -185,7 +185,7 @@ window.SITE = {
     {
       name: 'OpenHMI', repo: 'JebadiahParillo/OpenHMI', status: 'Planned',
       tags: ['Qt 6 / QML', 'HMI', 'Modbus TCP'],
-      blurb: 'An open-source (MIT) HMI designer that builds native operator apps for any OS and talks to any PLC, with no vendor-locked panel hardware. The MVP pitch, Modbus TCP first, has been rebuilt as \'the HMI a tech can own\' and is waiting for its build cycle.',
+      blurb: 'An open-source (MIT) HMI designer that builds native operator apps for any OS and talks to any PLC, with no vendor-locked panel hardware. The plan for the first version, Modbus TCP first, and the architecture are done: a Windows designer and a Qt Quick runtime on a shared C++ core. Building it is next.',
     },
     {
       name: 'PLC diff', repo: 'JebadiahParillo/plc-diff', status: 'In development',
@@ -195,12 +195,12 @@ window.SITE = {
     {
       name: 'Rage Room', repo: 'JebadiahParillo/rage-room', status: 'In development',
       tags: ['Godot 4', 'GDScript', 'Windows game'],
-      blurb: 'A Windows game where you fill a padded white room with things and smash them. Any 3D model breaks where you hit it, and you can type what you want to break. Building, three weapons and saving work; typing for objects is being playtested.',
+      blurb: 'A Windows game where you fill a padded white room with things and smash them. Any 3D model breaks where you hit it, and you can type what you want to break. Building, three weapons, typing for objects, saving and smashing to your own music work; levels that unlock bigger rooms are being playtested.',
     },
     {
-      name: 'Echo tunes', repo: 'JebadiahParillo/voice-assistant', status: 'Setting up',
+      name: 'Echo tunes', repo: 'JebadiahParillo/voice-assistant', status: 'Working',
       tags: ['Alexa skill', 'Docker', 'Self-hosted'],
-      blurb: 'YouTube Music by voice on an Amazon Echo, which Alexa doesn\'t support by itself. It runs the open-source <a class="text-petrol hover:underline" href="https://github.com/denzilrdz/echo-tunes" target="_blank" rel="noopener">echo-tunes</a> skill privately on my home server. The setup is written; putting it on the server and trying it on the Echo is next. After that, a voice assistant that needs less of Amazon.',
+      blurb: 'YouTube Music by voice on an Amazon Echo, which Alexa doesn\'t support by itself. It runs the open-source <a class="text-petrol hover:underline" href="https://github.com/denzilrdz/echo-tunes" target="_blank" rel="noopener">echo-tunes</a> skill privately on my home server. It is up and running, and playing from a phone is next. After that, a voice assistant that needs less of Amazon.',
     },
     {
       name: 'Wiring schematic CAD', repo: 'JebadiahParillo/wiring-schematic-cad', status: 'Idea',
@@ -215,7 +215,7 @@ window.SITE = {
     {
       name: 'Home server', repo: 'JebadiahParillo/home-server', status: 'Running',
       tags: ['Linux', 'Self-hosted', 'Home Assistant'],
-      blurb: 'An old laptop turned into a self-hosted home server: private photo backup that replaces cloud storage, media streaming, a password manager, and a Home Assistant system built from spare devices, all reached remotely over a private VPN. Running day to day; I\'m adding services as I go.',
+      blurb: 'An old laptop turned into a self-hosted home server: private photo storage, a password manager, ad blocking and uptime alerts, reached remotely over a private VPN. Running day to day; a Home Assistant system built from spare devices is planned next.',
     },
     {
       name: 'PC power remote', repo: 'JebadiahParillo/PC-Remote', status: 'Working',
