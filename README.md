@@ -11,8 +11,10 @@ Plain HTML, Tailwind (CDN), and vanilla JavaScript. No build step.
 | `index.html` | The page layout, colors, and interactions |
 | `content.js` | All text: summary, skills, experience, projects, links. Edit this to update the site |
 | `games.html`, `games/` | The Games page: one file per game, holding its rules and its drawing |
-| `tests/` | Tests of the game rules. Run `node --test tests/*.test.mjs` (Node 22 or newer) |
+| `tests/games.test.mjs` | Tests of the game rules. Run `node --test tests/*.test.mjs` (Node 22 or newer) |
 | `img/` | Pictures for the featured projects |
+| `converters.html`, `converters/` | The converters tab: file and unit conversion |
+| `tests/converters/` | Tests of the converters |
 | `resume.pdf` | Your résumé (add it yourself; use a copy without street address or phone) |
 | `.nojekyll` | Tells GitHub Pages to serve files as-is |
 
@@ -29,7 +31,7 @@ Plain HTML, Tailwind (CDN), and vanilla JavaScript. No build step.
 
 ## Featured projects
 
-`featured` in `content.js` is a list. Each entry gets a large card at the top of the projects section, in list order, in place of its small tile: a headline, a pitch, four points and pictures from `img/`. Its `project` must match a project's `name`; the repo link, tags, live status and "try it live" button come from that project. Set `sourceLink: false` on an entry to leave out the "source on github" button (closed-source projects). A tile whose project has a `demo` link shows "try it ↗".
+`featured` in `content.js` is a list. Each entry gets a large card at the top of the projects section, in list order, in place of its small tile: a headline, a pitch, four points and pictures from `img/`. Its `project` must match a project's `name`; the repo link, tags, live status and "try it live" button come from that project. Set `sourceLink: false` on an entry to leave out the "source on github" button (closed-source projects). Set `group` on a project to list its tile under that heading, below the others. A tile whose project has a `demo` link shows "try it ↗".
 
 ## Project statuses
 
@@ -49,6 +51,15 @@ To bring an idea to life on the site, create a **public** repo with the name in 
 ## Games
 
 `games.html` has one tab per game, and `games.html#snake` opens one directly. To add a game, copy the shape of `games/snake.js` (rules that never touch the page, plus a `mount` that draws them), load it in `games.html`, add it to `LIST` there, and test its rules in `tests/games.test.mjs`. Best results are kept in the visitor's own browser.
+
+## Converters
+
+Files are converted in the visitor's browser and never uploaded. `converters/formats.js` lists what turns into what, `converters/units.js` holds the units, and `converters/worker.js` runs the converters, which load from CDNs at pinned versions on first use. It needs a web server: opening `converters.html` as a file won't work.
+
+```bash
+node --test tests/converters/*.test.mjs                                  # quick
+npm install --no-save playwright && node tests/converters/e2e.mjs   # real conversions in a browser
+```
 
 ## Preview locally
 
