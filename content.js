@@ -174,7 +174,7 @@ window.SITE = {
       blurb: 'Turns several USB numpads into independent macro pads, each with its own key mappings. It will be set up from the same Windows app as OpenPedal, my foot pedal.',
     },
     {
-      name: 'Targeting fixed speed induction motor starter', repo: 'JebadiahParillo/targeting-fixed-speed-induction-motor-starter', status: 'In design',
+      name: 'StopPoint Starter', repo: 'JebadiahParillo/stoppoint-starter', status: 'In design',
       group: 'Work project ideas',
       tags: ['STM32', 'Embedded', 'Hoist control'],
       blurb: 'A small controller for a hoist starter that lets an operator record a stop position by holding one button. In design; nothing built yet.',
