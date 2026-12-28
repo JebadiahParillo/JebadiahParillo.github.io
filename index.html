@@ -124,7 +124,7 @@
         <div id="featList" class="space-y-16"></div>
       </div>
       <h3 class="font-mono text-xs text-petrol uppercase tracking-widest mb-6">more projects</h3>
-      <div id="projectGrid" class="grid md:grid-cols-2 gap-4"></div>
+      <div id="projectGrid"></div>
     </section>
 
     <section id="contact" class="py-16 border-t border-panel-600 reveal">
@@ -214,7 +214,7 @@
     const repoUrl = p => `https://github.com/${p.repo}`;
     // Featured projects have a large card above, so they get no tile here.
     const tiles = S.projects.filter(p => !(S.featured || []).some(F => F.project === p.name));
-    $('#projectGrid').innerHTML = tiles.map((p, i) => `
+    const tileHtml = (p, i) => `
       <article class="rounded-lg border border-panel-600 bg-panel-800 p-5 hover:border-petrol/60 transition flex flex-col min-w-0" data-i="${i}">
         <div class="flex items-start justify-between gap-3 font-mono text-[11px] uppercase tracking-wider">
           <span class="text-ink-500">${p.tags.join(' · ')}</span>
@@ -225,7 +225,11 @@
         <div class="mt-4 pt-3 border-t border-panel-600 flex items-center justify-between gap-3 font-mono text-[11px] text-ink-500">
           <span class="repo truncate">${p.repo}</span><span class="shrink-0 flex items-center gap-3">${p.demo ? `<a class="text-petrol hover:underline" href="${p.demo}" target="_blank" rel="noopener">try it ↗</a>` : ''}<span class="note"></span></span>
         </div>
-      </article>`).join('');
+      </article>`;
+    // Tiles without a `group` come first; each group gets its own heading and grid.
+    $('#projectGrid').innerHTML = [...new Set(['', ...tiles.map(p => p.group || '')])].map(g => `
+      ${g ? `<h3 class="font-mono text-xs text-petrol uppercase tracking-widest mt-12 mb-6">${g}</h3>` : ''}
+      <div class="grid md:grid-cols-2 gap-4">${tiles.map((p, i) => (p.group || '') === g ? tileHtml(p, i) : '').join('')}</div>`).join('');
     tiles.forEach((p, i) => {
       const card = $(`#projectGrid [data-i="${i}"]`), el = card.querySelector('.status'), note = card.querySelector('.note');
       const paint = st => { el.className = `status shrink-0 flex items-center gap-2 hover:underline ${st.cls}`; el.innerHTML = `<span class="${st.led}"></span>${st.label}`; note.textContent = st.note; };
